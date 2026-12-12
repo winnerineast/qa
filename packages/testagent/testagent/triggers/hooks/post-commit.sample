@@ -1,0 +1,2 @@
+# Sample git post-commit hook for a target repository (install manually if desired).
+# testagent enqueue --target <target-name>

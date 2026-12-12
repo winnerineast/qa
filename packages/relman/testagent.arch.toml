@@ -1,0 +1,143 @@
+# TestAgent enforceable architecture governance and Axiomatic FR-DP rules for ReleaseManager
+enabled = true
+max_cycles = 0
+max_module_loc = 600
+max_fan_out = 15
+duplicate_min_lines = 12
+co_change_commits = 100
+co_change_min_commits = 4
+co_change_min_ratio = 0.6
+shallow_wrapper_max_body_lines = 25
+allow_barrel_files = true
+entropy_budget_delta = 0
+
+fr_transitive = true
+fr_include_co_change = false
+fr_enforce_declared_order = true
+
+exclude_globs = [
+  "**/.git/**",
+  "**/.venv/**",
+  "**/venv/**",
+  "**/__pycache__/**",
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "vendor/**",
+  "**/vendor/**",
+  "third_party/**",
+  "**/third_party/**",
+  "**/*.min.js",
+  "**/*.min.mjs",
+  "**/*.bundle.js",
+  "tests/**",
+  "test/**",
+  "**/tests/**",
+  "**/test/**",
+  "test_*.py",
+  "**/*_test.py",
+  "**/*_test.go",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "**/testdata/**",
+  "internal/forge/conformance/**",
+]
+
+[[layers]]
+name = "foundation"
+globs = ["internal/domain/**", "internal/toolchain/**"]
+allow_imports_from = []
+
+[[layers]]
+name = "core"
+globs = [
+  "internal/policy/**",
+  "internal/store/**",
+  "internal/forge/**",
+  "internal/forensics/**",
+  "internal/sgts/**",
+]
+allow_imports_from = ["foundation"]
+
+[[layers]]
+name = "engines"
+globs = ["internal/review/**", "internal/validate/**"]
+allow_imports_from = ["foundation"]
+
+[[layers]]
+name = "workflows"
+globs = [
+  "internal/gitctx/**",
+  "internal/ship/**",
+  "internal/formal/**",
+  "internal/formalreview/**",
+  "internal/evolve/**",
+]
+allow_imports_from = ["foundation", "core", "engines"]
+
+[[layers]]
+name = "mcp"
+globs = ["internal/mcp/**"]
+allow_imports_from = ["foundation", "core", "engines", "workflows"]
+
+[[layers]]
+name = "web"
+globs = ["internal/web/**"]
+allow_imports_from = ["foundation", "core", "engines", "workflows", "mcp"]
+
+[[layers]]
+name = "cli"
+globs = ["cmd/**"]
+allow_imports_from = ["foundation", "core", "engines", "workflows", "mcp", "web"]
+
+[[layers]]
+name = "scripts"
+globs = ["scripts/**"]
+allow_imports_from = []
+
+[[functional_requirements]]
+id = "FR1"
+name = "Foundation: Domain Contracts and Managed Toolchain"
+dp_globs = ["internal/domain/**", "internal/toolchain/**"]
+
+[[functional_requirements]]
+id = "FR2"
+name = "Core Governance: Policy, Store, Forge, Forensics, SGTS"
+dp_globs = [
+  "internal/policy/**",
+  "internal/store/**",
+  "internal/forge/**",
+  "internal/forensics/**",
+  "internal/sgts/**",
+]
+
+[[functional_requirements]]
+id = "FR3"
+name = "Review and Application Validation Engines"
+dp_globs = ["internal/review/**", "internal/validate/**"]
+
+[[functional_requirements]]
+id = "FR4"
+name = "Workflows: GitCtx, Ship, Formal, FormalReview, Evolve"
+dp_globs = [
+  "internal/gitctx/**",
+  "internal/ship/**",
+  "internal/formal/**",
+  "internal/formalreview/**",
+  "internal/evolve/**",
+]
+
+[[functional_requirements]]
+id = "FR5"
+name = "MCP Agent Protocol Server"
+dp_globs = ["internal/mcp/**"]
+
+[[functional_requirements]]
+id = "FR6"
+name = "Air-Gapped Web Dashboard"
+dp_globs = ["internal/web/**"]
+
+[[functional_requirements]]
+id = "FR7"
+name = "CLI Entrypoint and Governance Scripts"
+dp_globs = ["cmd/**", "scripts/**"]

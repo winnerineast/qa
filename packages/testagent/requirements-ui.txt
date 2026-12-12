@@ -1,0 +1,3 @@
+# Optional UI/UX browser verification extra for TestAgent v0.4 (Option A).
+# Install with: pip install -r requirements-ui.txt && python -m playwright install chromium
+playwright==1.52.0

@@ -1,0 +1,33 @@
+# Go / relman artifacts
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+coverage.out
+.relman/
+
+# Python / testagent artifacts
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+reports/
+
+# Lean / formal artifacts
+.lake/
+
+# OS / editor / temporary artifacts
+*.tmp
+*.log
+*.patch
+.DS_Store
+Thumbs.db

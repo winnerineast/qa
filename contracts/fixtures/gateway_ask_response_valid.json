@@ -1,0 +1,21 @@
+{
+  "schema_version": "gateway-ask.v1",
+  "request_id": "gw-req-20261206-0001",
+  "status": "ok",
+  "served_tier": "T2_ENTERPRISE",
+  "served_model": "claude-sonnet-enterprise",
+  "egress_audit": {
+    "files_sent": 1,
+    "files_denied": 0,
+    "redacted_counts": {
+      "identifiers": 4,
+      "secrets": 0,
+      "pii": 0
+    },
+    "audit_result": "pass_clean"
+  },
+  "rehydrated_output": "No blocking issue reproduced; claim dropped.",
+  "latency_ms": 842,
+  "tokens_in": 410,
+  "tokens_out": 28
+}

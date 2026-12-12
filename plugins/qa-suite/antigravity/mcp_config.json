@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "testagent": {
+      "command": "testagent",
+      "args": [
+        "mcp",
+        "--profile",
+        "suite"
+      ]
+    },
+    "relman": {
+      "command": "relman",
+      "args": [
+        "mcp",
+        "--transport",
+        "stdio",
+        "--profile",
+        "suite"
+      ]
+    }
+  }
+}

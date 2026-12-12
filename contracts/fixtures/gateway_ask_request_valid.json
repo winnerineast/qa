@@ -1,0 +1,19 @@
+{
+  "schema_version": "gateway-ask.v1",
+  "request_id": "gw-req-20261206-0001",
+  "role": "review",
+  "min_tier": "T0_LOCAL",
+  "max_tier": "T3_PUBLIC",
+  "task_kind": "interrogate_diff_claim",
+  "context_files": [
+    {
+      "path": "internal/policy/engine.go",
+      "snippet": "func (e *Engine) EvaluateStack(crs []ChangeRequest) StackDecision"
+    }
+  ],
+  "prompt_template_id": "relman.interrogate.v1",
+  "budget": {
+    "max_tokens": 2048,
+    "timeout_sec": 30
+  }
+}

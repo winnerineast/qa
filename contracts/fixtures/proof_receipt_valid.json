@@ -1,0 +1,59 @@
+{
+  "schema_version": "proof-receipt.v1",
+  "receipt_id": "rcpt-20261206-0001",
+  "producer": {
+    "name": "testagent",
+    "version": "1.4.0",
+    "mode": "standard"
+  },
+  "target": {
+    "name": "sample-rag-app",
+    "repo_fingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "head_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "patch_id": "9f8e7d6c5b4a32109876543210fedcba01234567"
+  },
+  "triage": {
+    "rigor": "production",
+    "traits": ["+code", "+ui", "+rbac", "+arch_fr", "+bench"]
+  },
+  "overall_level": "live-ui-verified",
+  "overall_verdict": "PASS",
+  "summary": "All sandbox tests, Playwright UI routes, FR-DP checks, and Soft-HURT benchmark gates passed.",
+  "checks": {
+    "code": {
+      "verdict": "PASS",
+      "passed": 128,
+      "failed": 0,
+      "skipped": 2
+    },
+    "ui": {
+      "verdict": "PASS",
+      "routes_covered": 6,
+      "visual_diff_pixels": 0,
+      "rbac_enforced": true
+    },
+    "arch": {
+      "verdict": "PASS",
+      "cycles": 0,
+      "fr_ok": true,
+      "entropy_delta": 0.0
+    },
+    "bench": {
+      "verdict": "PASS",
+      "gate_mode": "soft_hurt",
+      "overall_gate": "promote",
+      "hurt_rate": 0.0,
+      "net_delta": 0.06
+    }
+  },
+  "evidence_paths": [
+    "runs/rcpt-20261206-0001/report.json",
+    "runs/rcpt-20261206-0001/report.sarif"
+  ],
+  "artifact_hashes": {
+    "report.json": "2222222222222222222222222222222222222222222222222222222222222222",
+    "report.sarif": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "generated_at": "2026-12-06T10:30:00Z",
+  "receipt_sha256": "7ce718e550c65fb5607e73f472fe43bc466e42c828c21b69b38fe34b93c20f72"
+}

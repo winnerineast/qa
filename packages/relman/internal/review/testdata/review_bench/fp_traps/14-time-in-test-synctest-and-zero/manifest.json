@@ -1,0 +1,12 @@
+{
+  "id": "fp-14-time-in-test-synctest-and-zero",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["time-in-test"],
+  "description": "Go synctest fake clock, time.Sleep(0), and Benchmark* functions must not trigger time-in-test"
+}

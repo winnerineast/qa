@@ -1,0 +1,102 @@
+# Enforceable layered architecture and zero-cycle rules for TestAgent itself
+enabled = true
+max_cycles = 0
+entropy_budget_delta = 0
+# Axiomatic Design FR -> DP mapping (lower-triangular: higher FRs may only depend on earlier DPs)
+fr_transitive = true
+fr_include_co_change = false
+fr_enforce_declared_order = true
+
+[[layers]]
+name = "core"
+globs = ["testagent/contracts.py", "testagent/paths.py", "testagent/jsonparse.py"]
+allow_imports_from = []
+
+[[layers]]
+name = "infra"
+globs = [
+  "testagent/languages/**",
+  "testagent/protocols/**",
+  "testagent/privacy/**",
+  "testagent/sandbox/**",
+  "testagent/store/**",
+  "testagent/gateway/**",
+  "testagent/evidence/**",
+  "testagent/targets/**",
+  "testagent/bench/**",
+  "testagent/repo_reader.py",
+  "testagent/config.py",
+]
+forbid_imports_from = ["ui", "arch", "probes", "feedback", "cli"]
+
+[[layers]]
+name = "arch"
+globs = ["testagent/arch/**"]
+forbid_imports_from = ["ui", "probes", "feedback", "cli"]
+
+[[layers]]
+name = "ui"
+globs = ["testagent/ui/**"]
+forbid_imports_from = ["arch", "probes", "feedback", "cli"]
+
+[[layers]]
+name = "probes"
+globs = ["testagent/probes/**"]
+forbid_imports_from = ["feedback", "cli"]
+
+[[layers]]
+name = "feedback"
+globs = ["testagent/feedback/**"]
+forbid_imports_from = ["cli"]
+
+[[layers]]
+name = "cli"
+globs = ["testagent/smart.py", "testagent/cli.py", "testagent/commands/**", "testagent/install.py", "testagent/triggers/**"]
+
+[[functional_requirements]]
+id = "FR1"
+name = "Core Contracts and Paths"
+dp_globs = ["testagent/contracts.py", "testagent/paths.py", "testagent/jsonparse.py"]
+
+[[functional_requirements]]
+id = "FR2"
+name = "Isolation, Protocols, Privacy, and Gateway"
+dp_globs = [
+  "testagent/languages/**",
+  "testagent/protocols/**",
+  "testagent/privacy/**",
+  "testagent/sandbox/**",
+  "testagent/store/**",
+  "testagent/gateway/**",
+  "testagent/evidence/**",
+  "testagent/targets/**",
+  "testagent/bench/**",
+  "testagent/repo_reader.py",
+  "testagent/config.py",
+]
+
+[[functional_requirements]]
+id = "FR3"
+name = "Architecture Entropy Governance"
+dp_globs = ["testagent/arch/**"]
+
+[[functional_requirements]]
+id = "FR4"
+name = "Playwright UI Feature Maps"
+dp_globs = ["testagent/ui/**"]
+
+[[functional_requirements]]
+id = "FR5"
+name = "Verification Probes"
+dp_globs = ["testagent/probes/**"]
+
+[[functional_requirements]]
+id = "FR6"
+name = "Reports, CI, and MCP Feedback"
+dp_globs = ["testagent/feedback/**"]
+
+[[functional_requirements]]
+id = "FR7"
+name = "CLI and Plugin Distribution"
+dp_globs = ["testagent/smart.py", "testagent/cli.py", "testagent/commands/**", "testagent/install.py", "testagent/triggers/**", "docs/**"]
+

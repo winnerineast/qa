@@ -1,0 +1,12 @@
+{
+  "id": "fp-04-py-indent-unit-yaml-docstring",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "expectedLayers": ["deslop"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting"],
+  "description": "4-space Python code must not drop indentUnit to 2 due to 6-space and 10-space YAML examples inside docstring"
+}

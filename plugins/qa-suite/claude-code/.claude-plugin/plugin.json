@@ -1,0 +1,13 @@
+{
+  "name": "qa-suite",
+  "version": "1.0.0",
+  "description": "Full-Suite QA plugin for Claude Code coordinating TestAgent (Sovereign Testing Lab) and ReleaseManager (Control Plane & Compliance Gate).",
+  "author": {
+    "name": "QA Maintainers"
+  },
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "relman": {
+      "command": "relman",
+      "args": [
+        "mcp",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}

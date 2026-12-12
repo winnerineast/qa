@@ -1,0 +1,46 @@
+name: ReleaseManager CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/relman/**'
+      - 'contracts/**'
+      - '.github/workflows/relman.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/relman/**'
+      - 'contracts/**'
+      - '.github/workflows/relman.yml'
+
+jobs:
+  verify-relman:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/relman
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/relman/go.mod
+
+      - name: Enforce English-only repository rule
+        run: go run ./scripts/check-english -root ../..
+
+      - name: Enforce documentation and registry sync
+        run: go run ./scripts/check-doc-sync
+
+      - name: Run go vet
+        run: CGO_ENABLED=0 go vet ./...
+
+      - name: Run unit tests
+        run: CGO_ENABLED=0 go test -v -count=1 ./...
+
+      - name: Build zero-CGO static binary
+        run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/relman ./cmd/relman

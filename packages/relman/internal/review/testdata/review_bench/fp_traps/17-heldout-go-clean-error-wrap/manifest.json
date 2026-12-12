@@ -1,0 +1,12 @@
+{
+  "id": "fp-17-heldout-go-clean-error-wrap",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "split": "held_out",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "structured-review"],
+  "expectedMax": 0,
+  "description": "Clean Go package with explicit context error check and wrapped error propagation must not trigger deslop or structured-review"
+}

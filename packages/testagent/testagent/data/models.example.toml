@@ -1,0 +1,81 @@
+# TestAgent Model Endpoints Configuration
+# Copy to %USERPROFILE%\.testagent\models.toml (done automatically by `testagent init`).
+# API keys use env:<VAR> or keyring:<service>/<user>; never put raw secrets here.
+
+[[endpoint]]
+id = "ollama-nimble"
+tier = "T0_LOCAL"
+driver = "ollama"
+model = "nimble:latest"
+base_url = "http://localhost:11434"
+roles = ["triage"]
+family = "local"
+enabled = true
+
+[[endpoint]]
+id = "ollama-gemma4"
+tier = "T0_LOCAL"
+driver = "ollama"
+model = "gemma4:e4b"
+base_url = "http://localhost:11434"
+roles = ["review", "judge", "author"]
+family = "local"
+enabled = true
+
+[[endpoint]]
+id = "trusted-liling"
+tier = "T1_TRUSTED_HOST"
+driver = "ollama"
+model = "gemma4:e4b"
+base_url = "https://lilingollama.duckdns.org"
+digest = ""
+roles = ["review", "judge", "author"]
+family = "local-trusted"
+enabled = false
+
+[[endpoint]]
+id = "ica-chat"
+tier = "T2_ENTERPRISE"
+driver = "openai_compat"
+model = "<ICA_MODEL>"
+base_url = "https://<ICA_HOST>/v1"
+api_key_ref = "env:TESTAGENT_ICA_API_KEY"
+roles = ["review", "judge", "author"]
+family = "ica"
+enabled = false
+
+[[endpoint]]
+id = "claude-cli"
+tier = "T2_ENTERPRISE"
+driver = "agent_cli"
+cli = "claude"
+roles = ["explore", "review", "author", "coder"]
+family = "anthropic"
+enabled = true
+
+[[endpoint]]
+id = "codex-cli"
+tier = "T3_PUBLIC"
+driver = "agent_cli"
+cli = "codex"
+roles = ["explore", "review", "judge", "coder"]
+family = "openai"
+enabled = true
+
+[[endpoint]]
+id = "agy-cli"
+tier = "T3_PUBLIC"
+driver = "agent_cli"
+cli = "agy"
+roles = ["explore", "review", "judge", "coder"]
+family = "google"
+enabled = true
+
+[[endpoint]]
+id = "gh-models"
+tier = "T3_PUBLIC"
+driver = "gh_models"
+model = "<GH_MODEL>"
+roles = ["review", "judge"]
+family = "github"
+enabled = false

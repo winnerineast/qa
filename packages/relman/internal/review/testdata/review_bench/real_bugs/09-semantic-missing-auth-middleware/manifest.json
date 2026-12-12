@@ -1,0 +1,12 @@
+{
+  "id": "bug-09-semantic-missing-auth-middleware",
+  "kind": "real_bug",
+  "mode": "semantic",
+  "language": "go",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "repoSubdir": "repo",
+  "expectedLayers": ["interrogate"],
+  "mustFlag": ["auth"],
+  "description": "Semantic fixture: admin handler route added without requireAdmin middleware enforced on sibling admin route"
+}

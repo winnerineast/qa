@@ -1,0 +1,12 @@
+{
+  "id": "fp-15-time-in-test-fake-timers-ts-py",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "typescript",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["time-in-test"],
+  "description": "TS vi.useFakeTimers and Python freezegun fake clock tests must not trigger time-in-test"
+}

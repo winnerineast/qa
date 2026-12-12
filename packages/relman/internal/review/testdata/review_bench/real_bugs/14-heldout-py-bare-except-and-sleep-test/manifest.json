@@ -1,0 +1,12 @@
+{
+  "id": "bug-14-heldout-py-bare-except-and-sleep-test",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "split": "held_out",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "structured-review"],
+  "mustFlag": ["empty catch", "time-in-test"],
+  "description": "Python repo with bare except: pass and real time.sleep in test must be flagged by deslop and structured-review"
+}

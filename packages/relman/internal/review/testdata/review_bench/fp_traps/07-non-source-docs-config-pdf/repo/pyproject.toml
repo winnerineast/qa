@@ -1,0 +1,4 @@
+[project]
+name = "fixture"
+# TODO: replace example key
+api_key = "anything: any"

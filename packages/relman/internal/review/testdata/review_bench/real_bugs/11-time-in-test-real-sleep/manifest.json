@@ -1,0 +1,11 @@
+{
+  "id": "bug-11-time-in-test-real-sleep",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "mustFlag": ["time-in-test", "time.Sleep"],
+  "description": "Go test sleeping with time.Sleep(100 * time.Millisecond) must trigger Layer 5 time-in-test"
+}

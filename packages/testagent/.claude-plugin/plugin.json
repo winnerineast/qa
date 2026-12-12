@@ -1,0 +1,13 @@
+{
+  "name": "testagent",
+  "version": "1.4.0",
+  "description": "Proactive multi-model, privacy-tiered testing, Playwright UI Feature Map, and layered + Axiomatic FR-DP architecture governance agent.",
+  "author": {
+    "name": "TestAgent Maintainers"
+  },
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "skills": "./testagent/plugin_bundle/skills/",
+  "mcpServers": "./.mcp.json",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}

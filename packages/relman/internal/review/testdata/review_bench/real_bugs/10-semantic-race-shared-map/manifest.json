@@ -1,0 +1,12 @@
+{
+  "id": "bug-10-semantic-race-shared-map",
+  "kind": "real_bug",
+  "mode": "semantic",
+  "language": "go",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "repoSubdir": "repo",
+  "expectedLayers": ["interrogate"],
+  "mustFlag": ["race"],
+  "description": "Semantic fixture: concurrent goroutine writes to unsynchronized map"
+}

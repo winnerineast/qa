@@ -1,0 +1,14 @@
+{
+  "name": "qa-suite",
+  "displayName": "QA Suite (Lab + Gate)",
+  "version": "1.0.0",
+  "description": "Unified Full-Suite QA plugin coordinating TestAgent (sandbox testing, UI Feature Maps, polyglot FR-DP, benchmarks, 4-tier privacy) and ReleaseManager (7-layer diff review, formal verification, PR/MR stack gates, ANDON, /ketchup, CAB audit).",
+  "author": "QA Maintainers",
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run Lab verification with testagent and verify PR/diff release readiness with relman (/qa)",
+    "Triage this repository with testagent_plan_check, run sandbox + FR-DP checks, then run relman diff review",
+    "Check open PR/MR stack blockers with relman_evaluate_stack and summarize any missing TestAgent proof receipts"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "fp-03-py-closing-docstring-no-repo",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting", "5-item keep list"],
+  "description": "Partial diff hunk without RepoRoot starting mid-docstring and closing after apostrophe prose"
+}

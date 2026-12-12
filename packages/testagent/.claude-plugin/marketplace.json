@@ -1,0 +1,16 @@
+{
+  "name": "testagent-marketplace",
+  "owner": {
+    "name": "TestAgent Maintainers"
+  },
+  "metadata": {
+    "description": "Standalone TestAgent Lab-Only plugin marketplace for sandboxed testing, UI Feature Maps, FR-DP checks, and benchmarks."
+  },
+  "plugins": [
+    {
+      "name": "testagent",
+      "source": "./",
+      "description": "TestAgent testing, Playwright UI Feature Map, and layered + Axiomatic FR-DP architecture entropy governance plugin."
+    }
+  ]
+}

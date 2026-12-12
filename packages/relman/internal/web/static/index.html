@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ReleaseManager deterministic change-request queue, 7-layer review, validation proof, formal verification, and audit trail console.">
+  <meta name="color-scheme" content="light dark">
+  <script src="/app.js"></script>
+  <title>ReleaseManager Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <rect x="8.5" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M6.5 10v2.5h11V10M12 12.5V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <h1 class="topbar__title">ReleaseManager</h1>
+        <span id="version-badge" class="pill pill--neutral">v2.0.0-dev</span>
+      </div>
+
+      <div class="topbar__telemetry" role="status" aria-live="polite">
+        <span id="sse-indicator" class="pill pill--neutral">Connecting</span>
+        <span id="env-indicator" class="pill pill--neutral">Env: dev</span>
+        <span id="cf-indicator" class="pill pill--neutral">CF Level 0</span>
+        <span id="lock-indicator" class="pill pill--neutral">Policy lock: off</span>
+      </div>
+
+      <div class="topbar__actions">
+        <button id="theme-toggle" type="button" class="btn btn--quiet" aria-label="Switch color theme">
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          </svg>
+          <span id="theme-toggle-text">Dark mode</span>
+        </button>
+        <button id="andon-trigger" type="button" class="btn btn--danger">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3Zm0 7v4m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span id="andon-trigger-label">ANDON Stop</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout" tabindex="-1">
+    <section class="governance-strip" aria-labelledby="governance-heading">
+      <div class="governance-strip__head">
+        <div>
+          <h2 id="governance-heading" class="section-heading">Governance and stack status</h2>
+          <p id="repo-summary" class="muted-line">No forge repository bound yet</p>
+        </div>
+        <div class="governance-strip__controls">
+          <div class="inline-field">
+            <label for="operator-actor" class="field-label">Operator</label>
+            <input id="operator-actor" name="operator" type="text" class="input input--compact" value="release-operator" autocomplete="username" required>
+          </div>
+          <button id="quick-local-scan-btn" type="button" class="btn btn--secondary">Scan Local Changes</button>
+          <button id="refresh-btn" type="button" class="btn btn--primary">Refresh</button>
+          <button id="open-verdict-btn" type="button" class="btn btn--secondary">Record verdict</button>
+        </div>
+      </div>
+
+      <div class="governance-strip__grid">
+        <div class="trust-panel">
+          <div class="trust-panel__header">
+            <span class="field-label">Trust dial</span>
+            <span id="trust-effective-summary" class="trust-summary">Stored: supervised | Effective: supervised</span>
+          </div>
+          <div class="trust-dial" role="group" aria-label="Trust mode selection">
+            <button type="button" class="trust-btn" data-trust-mode="manual" aria-pressed="false">Manual</button>
+            <button type="button" class="trust-btn" data-trust-mode="supervised" aria-pressed="true">Supervised</button>
+            <button type="button" class="trust-btn" data-trust-mode="auto" aria-pressed="false">Auto</button>
+          </div>
+        </div>
+
+        <dl class="decision-metrics">
+          <div class="metric-item">
+            <dt>Stack verdict</dt>
+            <dd id="decision-status-val" class="tabular">Pending refresh</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Exit code</dt>
+            <dd id="decision-exit-val" class="mono tabular">-</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Verified run</dt>
+            <dd id="decision-verified-val" class="mono tabular">-</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Ceiling CR</dt>
+            <dd id="decision-ceiling-val" class="mono tabular">-</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div id="andon-banner" class="alert-banner alert-banner--danger" role="alert" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M12 8v5m0 3.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <div class="alert-banner__body">
+          <strong id="andon-banner-title">ANDON stop active</strong>
+          <p id="andon-banner-detail"></p>
+        </div>
+        <button id="andon-banner-clear" type="button" class="btn btn--secondary">Clear Andon</button>
+      </div>
+
+      <div id="blocker-banner" class="alert-banner alert-banner--warn" role="status" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M12 3 2.5 20h19L12 3Zm0 7v4m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="alert-banner__body">
+          <strong id="blocker-banner-title">Active blocker</strong>
+          <p id="blocker-banner-detail"></p>
+        </div>
+      </div>
+
+      <div id="error-banner" class="alert-banner alert-banner--danger" role="alert" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="m15 9-6 6m0-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <div class="alert-banner__body">
+          <strong id="error-banner-title">Operation failed</strong>
+          <p id="error-banner-detail"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs-shell">
+      <div id="dashboard-tablist" class="tablist" role="tablist" aria-label="ReleaseManager workbench views">
+        <button id="tab-queue" type="button" class="tab-btn" role="tab" aria-selected="true" tabindex="0" data-tab="queue">PR Queue &amp; Gates</button>
+        <button id="tab-review" type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="review">Local Check &amp; 7-Layer Review</button>
+        <span class="tablist__sep" aria-hidden="true"></span>
+        <button id="tab-validate" type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="validate">Validation &amp; /ketchup</button>
+        <button id="tab-formal" type="button" class="tab-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="formal">Advanced: Formal &amp; Evolve</button>
+      </div>
+
+      <section id="panel-queue" class="tab-panel" role="tabpanel" aria-labelledby="tab-queue">
+        <div class="tab-panel__inner">
+          <section class="panel-section" aria-labelledby="queue-heading">
+            <div class="section-head">
+              <h2 id="queue-heading" class="section-heading">Change request queue and stack order</h2>
+              <p id="queue-count" class="muted-line tabular">0 change requests</p>
+            </div>
+
+            <div id="queue-loading" class="state-box" hidden>
+              <p class="state-box__title">Loading change request stack…</p>
+              <div class="skeleton-rows" aria-hidden="true">
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+              </div>
+            </div>
+
+            <div id="queue-empty" class="state-box">
+              <p class="state-box__title">No open change requests loaded.</p>
+              <p class="muted-line">Run Refresh to poll the bound forge repository or record a verification verdict manually.</p>
+            </div>
+
+            <div id="queue-table-wrap" tabindex="0" role="region" aria-labelledby="cr-table-caption" class="table-wrapper" hidden>
+              <table class="data-table">
+                <caption id="cr-table-caption" class="visually-hidden">Bottom-up stack ordered change requests with compliance and verification status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Branch flow</th>
+                    <th scope="col">Title and author</th>
+                    <th scope="col">State and mergeability</th>
+                    <th scope="col">Checks and CF level</th>
+                    <th scope="col">Unresolved threads</th>
+                    <th scope="col">Independent verdict</th>
+                    <th scope="col">Stack position</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="queue-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="countersigns-section" class="panel-section section-divider" aria-labelledby="countersigns-heading" hidden>
+            <div class="section-head">
+              <h2 id="countersigns-heading" class="section-heading">Gate relaxation countersigns</h2>
+              <p id="countersigns-count" class="muted-line tabular">0 countersigns</p>
+            </div>
+            <div id="countersigns-table-wrap" tabindex="0" role="region" aria-labelledby="countersigns-table-caption" class="table-wrapper">
+              <table class="data-table">
+                <caption id="countersigns-table-caption" class="visually-hidden">Segregation of Duties countersign approvals for relaxed gates</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">CR</th>
+                    <th scope="col">Gate</th>
+                    <th scope="col">Requested by</th>
+                    <th scope="col">Countersigned by</th>
+                    <th scope="col">Justification</th>
+                    <th scope="col">Verifier proof</th>
+                  </tr>
+                </thead>
+                <tbody id="countersigns-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel-section section-divider" aria-labelledby="decisions-heading">
+            <div class="section-head">
+              <h2 id="decisions-heading" class="section-heading">Audit decision trail</h2>
+              <p id="decisions-count" class="muted-line tabular">0 entries</p>
+            </div>
+
+            <div id="decisions-empty" class="state-box">
+              <p class="state-box__title">No audit decisions recorded yet.</p>
+              <p class="muted-line">Trust updates, verification verdicts, and Andon transitions append rows here and to decisions.tsv.</p>
+            </div>
+
+            <div id="decisions-table-wrap" tabindex="0" role="region" aria-labelledby="decisions-table-caption" class="table-wrapper" hidden>
+              <table class="data-table">
+                <caption id="decisions-table-caption" class="visually-hidden">Append-only governance and verification decisions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Timestamp</th>
+                    <th scope="col">Phase</th>
+                    <th scope="col">Decision</th>
+                    <th scope="col">Why</th>
+                    <th scope="col">Evidence</th>
+                    <th scope="col">Result</th>
+                  </tr>
+                </thead>
+                <tbody id="decisions-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-review" class="tab-panel" role="tabpanel" aria-labelledby="tab-review" hidden>
+        <div class="tab-panel__inner">
+          <section class="panel-section" aria-labelledby="review-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="review-heading" class="section-heading">7-layer source code review matrix</h2>
+                <p id="review-target-summary" class="muted-line">No review executed yet</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="review-verdict-pill" class="pill pill--neutral">Pending</span>
+                <span id="review-surviving-count" class="pill pill--neutral tabular">0 surviving</span>
+                <span id="review-dropped-count" class="pill pill--neutral tabular">0 dropped</span>
+                <button id="run-review-btn" type="button" class="btn btn--primary">Run 7-Layer Review</button>
+              </div>
+            </div>
+
+            <div class="review-local-bar">
+              <div class="form-field">
+                <label for="review-repo-root-input" class="field-label">Repository directory</label>
+                <input id="review-repo-root-input" type="text" class="input input--compact" placeholder=". (auto-detected from git repo)">
+              </div>
+              <div class="form-field">
+                <label for="review-exclude-input" class="field-label">Exclude directories (comma-separated)</label>
+                <input id="review-exclude-input" type="text" class="input input--compact" placeholder="custom_gen, tools/generated">
+              </div>
+              <button id="scan-local-btn" type="button" class="btn btn--secondary">Scan Current Local Changes</button>
+            </div>
+
+            <details class="disclosure">
+              <summary class="disclosure__summary">Optional diff and target overrides</summary>
+              <div class="disclosure__body form-stack">
+                <div class="form-field">
+                  <label for="review-target-input" class="field-label">Target label</label>
+                  <input id="review-target-input" type="text" class="input input--compact" placeholder="ling-li2/ReleaseManager">
+                </div>
+                <div class="form-field">
+                  <label for="review-diff-input" class="field-label">Unified diff (optional)</label>
+                  <textarea id="review-diff-input" class="input textarea mono" rows="4" placeholder="Paste git unified diff here, or use Scan Current Local Changes above."></textarea>
+                </div>
+              </div>
+            </details>
+
+            <div id="review-attention-box" class="alert-banner alert-banner--warn" role="status" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M12 3 2.5 20h19L12 3Zm0 7v4m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <div class="alert-banner__body">
+                <strong>Mandatory Attention callouts</strong>
+                <ul id="review-attention-list" class="clean-list"></ul>
+              </div>
+            </div>
+
+            <div id="review-empty" class="state-box">
+              <p class="state-box__title">No 7-layer review matrix loaded.</p>
+              <p class="muted-line">Run 7-Layer Review to execute Deslop, Comment Sicko, Interrogate, Blast Radius, Structured Review, Bot Triage, and Audit Trail without blending verdicts.</p>
+            </div>
+
+            <div id="review-table-wrap" tabindex="0" role="region" aria-labelledby="review-table-caption" class="table-wrapper" hidden>
+              <table class="data-table">
+                <caption id="review-table-caption" class="visually-hidden">Unblended 7-layer source code review verdicts and proven findings</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Layer</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col">Surviving</th>
+                    <th scope="col">Dropped</th>
+                    <th scope="col">Models</th>
+                    <th scope="col">Duration (ms)</th>
+                    <th scope="col">Summary and findings</th>
+                  </tr>
+                </thead>
+                <tbody id="review-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-validate" class="tab-panel" role="tabpanel" aria-labelledby="tab-validate" hidden>
+        <div class="tab-panel__inner">
+          <section class="panel-section" aria-labelledby="validate-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="validate-heading" class="section-heading">Multi-way validation probes</h2>
+                <p id="validation-target-summary" class="muted-line">No validation run recorded yet</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="validation-verdict-pill" class="pill pill--neutral">Pending</span>
+                <span id="validation-level-pill" class="pill pill--neutral">Unverified</span>
+                <div class="inline-field">
+                  <label for="validate-url-input" class="field-label">Target URL (optional)</label>
+                  <input id="validate-url-input" type="url" class="input input--compact" placeholder="Leave blank for local probe">
+                </div>
+                <button id="run-validate-btn" type="button" class="btn btn--primary">Refresh Validation</button>
+              </div>
+            </div>
+
+            <div id="validate-empty" class="state-box">
+              <p class="state-box__title">No validation probes loaded.</p>
+              <p class="muted-line">Run Refresh Validation to execute HTTP compliance, security header, secret hygiene, Oobee accessibility, visual parity, Benny, or benchmark probes.</p>
+            </div>
+
+            <div id="validate-table-wrap" tabindex="0" role="region" aria-labelledby="validate-table-caption" class="table-wrapper" hidden>
+              <table class="data-table">
+                <caption id="validate-table-caption" class="visually-hidden">Multi-way application validation probes and verification levels</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Probe</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col">Summary</th>
+                    <th scope="col">Evidence and metrics</th>
+                  </tr>
+                </thead>
+                <tbody id="validate-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel-section section-divider" aria-labelledby="ketchup-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="ketchup-heading" class="section-heading">Ketchup human sign-off briefing</h2>
+                <p class="muted-line">Visuals-first stack topology, pending decisions, proof links, and explicit risk callouts.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="ketchup-status-pill" class="pill pill--neutral">Not loaded</span>
+                <span id="ketchup-trust-pill" class="pill pill--neutral">Trust: -</span>
+                <button id="load-ketchup-btn" type="button" class="btn btn--secondary">Load Ketchup Briefing</button>
+              </div>
+            </div>
+
+            <div id="ketchup-empty" class="state-box">
+              <p class="state-box__title">Ketchup briefing not loaded.</p>
+              <p class="muted-line">Load Ketchup Briefing to inspect the current stack sign-off summary and Mermaid topology.</p>
+            </div>
+
+            <div id="ketchup-content" class="stack-gap" hidden>
+              <p id="ketchup-summary" class="briefing-summary"></p>
+              <div class="two-col-grid">
+                <div class="sub-panel">
+                  <h3 class="sub-heading">Pending decisions</h3>
+                  <ul id="ketchup-decisions-list" class="clean-list"></ul>
+                </div>
+                <div class="sub-panel">
+                  <h3 class="sub-heading">Proof links</h3>
+                  <ul id="ketchup-links-list" class="clean-list mono"></ul>
+                </div>
+              </div>
+              <div class="two-col-grid">
+                <div class="sub-panel">
+                  <h3 class="sub-heading">Mermaid stack topology</h3>
+                  <pre id="ketchup-mermaid" class="code-block"></pre>
+                </div>
+                <div class="sub-panel">
+                  <h3 class="sub-heading">Briefing Markdown</h3>
+                  <pre id="ketchup-markdown" class="code-block"></pre>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-formal" class="tab-panel" role="tabpanel" aria-labelledby="tab-formal" hidden>
+        <div class="tab-panel__inner">
+          <section class="panel-section" aria-labelledby="formal-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="formal-heading" class="section-heading">Formal statechart model checker</h2>
+                <p id="formal-invariants-line" class="muted-line">Select a statechart to run explicit-state BFS invariant checking and falsifiability proof.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="formal-verdict-pill" class="pill pill--neutral">Pending</span>
+                <span id="formal-falsifiability-badge" class="pill pill--neutral">Falsifiability: unchecked</span>
+                <span id="formal-states-badge" class="pill pill--neutral tabular">0 states</span>
+                <span id="formal-transitions-badge" class="pill pill--neutral tabular">0 transitions</span>
+                <div class="inline-field">
+                  <label for="formal-machine-select" class="field-label">State machine</label>
+                  <select id="formal-machine-select" class="input input--compact">
+                    <option value="release-stack">release-stack</option>
+                    <option value="andon-retry">andon-retry</option>
+                    <option value="gitops-promotion">gitops-promotion</option>
+                  </select>
+                </div>
+                <button id="run-formal-btn" type="button" class="btn btn--primary">Run Formal Check</button>
+              </div>
+            </div>
+
+            <div id="formal-empty" class="state-box">
+              <p class="state-box__title">No formal statechart check run yet.</p>
+              <p class="muted-line">Run Formal Check to explore all reachable states, verify safety invariants, and confirm falsifiability against an injected fault.</p>
+            </div>
+
+            <div id="formal-content" class="stack-gap" hidden>
+              <div id="formal-counterexample-wrap" class="sub-panel" hidden>
+                <h3 class="sub-heading">Shortest falsifiability counterexample</h3>
+                <ol id="formal-counterexample-list" class="clean-list mono"></ol>
+              </div>
+              <div class="two-col-grid">
+                <div class="sub-panel">
+                  <h3 class="sub-heading">Mermaid stateDiagram-v2</h3>
+                  <pre id="formal-mermaid" class="code-block"></pre>
+                </div>
+                <div class="sub-panel">
+                  <h3 class="sub-heading">TLA+ specification</h3>
+                  <pre id="formal-tla" class="code-block"></pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-section section-divider" aria-labelledby="evolve-heading">
+            <div class="section-head">
+              <div>
+                <h2 id="evolve-heading" class="section-heading">Self-evolving rule enforcement table</h2>
+                <p id="evolve-summary-line" class="muted-line">Run /correct Miner to cluster recurring mistake classes from decisions.tsv and review findings.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span id="evolve-classes-pill" class="pill pill--neutral tabular">0 classes</span>
+                <span id="evolve-deletable-pill" class="pill pill--neutral tabular">0 deletable</span>
+                <button id="run-evolve-btn" type="button" class="btn btn--primary">Run /correct Miner</button>
+              </div>
+            </div>
+
+            <div id="evolve-deletable-box" class="alert-banner alert-banner--ok" role="status" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                <path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <div class="alert-banner__body">
+                <strong>Deletable prose rules superseded by structural checks</strong>
+                <ul id="evolve-deletable-list" class="clean-list"></ul>
+              </div>
+            </div>
+
+            <div id="evolve-empty" class="state-box">
+              <p class="state-box__title">No recurring mistake classes mined yet.</p>
+              <p class="muted-line">Mistake classes with 2 or more occurrences across decisions.tsv and review findings appear here with generated Go checks.</p>
+            </div>
+
+            <div id="evolve-table-wrap" tabindex="0" role="region" aria-labelledby="evolve-table-caption" class="table-wrapper" hidden>
+              <table class="data-table">
+                <caption id="evolve-table-caption" class="visually-hidden">Poteto Pyramid rule-to-enforcement rows generated by /correct</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mistake class</th>
+                    <th scope="col">Occurrences</th>
+                    <th scope="col">Pyramid level</th>
+                    <th scope="col">Enforcement type</th>
+                    <th scope="col">Target file</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Generated check</th>
+                  </tr>
+                </thead>
+                <tbody id="evolve-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="andon-dialog" closedby="any" aria-labelledby="andon-dialog-title">
+    <form id="andon-form" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h2 id="andon-dialog-title" class="dialog-title">Raise global Andon cord</h2>
+        <button id="andon-close-btn" type="button" class="btn btn--quiet" aria-label="Close Andon dialog">Close</button>
+      </div>
+      <p id="andon-dialog-desc" class="muted-line">Stopping the line halts new agent spawns, automated builds, and merges until cleared.</p>
+
+      <div id="andon-raise-fields" class="form-stack">
+        <div class="form-field">
+          <label for="andon-reason" class="field-label">Reason (required)</label>
+          <textarea id="andon-reason" name="reason" class="input textarea" rows="3" placeholder="Broken trunk build on main" required autofocus></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="andon-raised-by" class="field-label">Raised by (required)</label>
+            <input id="andon-raised-by" name="raisedBy" type="text" class="input" autocomplete="username" required>
+          </div>
+          <div class="form-field">
+            <label for="andon-agent-id" class="field-label">Agent ID</label>
+            <input id="andon-agent-id" name="agentId" type="text" class="input" placeholder="optional-agent-id">
+          </div>
+        </div>
+      </div>
+
+      <div id="andon-clear-fields" class="form-stack" hidden>
+        <div class="form-field">
+          <label for="andon-clear-actor" class="field-label">Cleared by (required)</label>
+          <input id="andon-clear-actor" name="actor" type="text" class="input" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+          <label for="andon-clear-reason" class="field-label">Resolution note</label>
+          <textarea id="andon-clear-reason" name="clearReason" class="input textarea" rows="2" placeholder="Root cause fixed and trunk verified"></textarea>
+        </div>
+      </div>
+
+      <p id="andon-form-error" class="form-error" role="alert" aria-live="assertive"></p>
+
+      <div class="dialog-actions">
+        <button id="andon-cancel-btn" type="button" class="btn btn--secondary">Cancel</button>
+        <button id="andon-submit-btn" type="submit" class="btn btn--danger">Confirm Andon</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="verdict-dialog" closedby="any" aria-labelledby="verdict-dialog-title">
+    <form id="verdict-form" class="dialog-form">
+      <div class="dialog-header">
+        <h2 id="verdict-dialog-title" class="dialog-title">Record independent verification verdict</h2>
+        <button id="verdict-close-btn" type="button" class="btn btn--quiet" aria-label="Close verdict dialog">Close</button>
+      </div>
+      <p class="muted-line">Segregation of Duties requires the verifier actor to differ from the change request author.</p>
+
+      <div class="form-stack">
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-forge" class="field-label">Forge</label>
+            <select id="v-forge" name="forge" class="input" required autofocus>
+              <option value="github">github</option>
+              <option value="gitlab">gitlab</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="v-host" class="field-label">Host (required)</label>
+            <input id="v-host" name="host" type="text" class="input" value="github.ibm.com" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-namespace" class="field-label">Namespace (required)</label>
+            <input id="v-namespace" name="namespace" type="text" class="input" placeholder="org-or-group" required>
+          </div>
+          <div class="form-field">
+            <label for="v-repo" class="field-label">Repository name (required)</label>
+            <input id="v-repo" name="name" type="text" class="input" placeholder="service-name" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-cr" class="field-label">CR number (required)</label>
+            <input id="v-cr" name="crNumber" type="number" min="1" step="1" class="input" required>
+          </div>
+          <div class="form-field">
+            <label for="v-level" class="field-label">Verification level (required)</label>
+            <select id="v-level" name="level" class="input" required>
+              <option value="live-ui-verified">live-ui-verified</option>
+              <option value="unit-test-verified">unit-test-verified</option>
+              <option value="benchmark-vetted">benchmark-vetted</option>
+              <option value="oobee-verified">oobee-verified</option>
+              <option value="formal-checked">formal-checked</option>
+              <option value="type-check-only">type-check-only</option>
+              <option value="verifier-blocked">verifier-blocked</option>
+              <option value="verifier-failed">verifier-failed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-head-sha" class="field-label">Head SHA (required)</label>
+            <input id="v-head-sha" name="headSha" type="text" class="input mono" required>
+          </div>
+          <div class="form-field">
+            <label for="v-patch-id" class="field-label">Patch ID (required)</label>
+            <input id="v-patch-id" name="patchId" type="text" class="input mono" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-verifier" class="field-label">Verifier actor (required)</label>
+            <input id="v-verifier" name="verifierActor" type="text" class="input" required>
+          </div>
+          <div class="form-field">
+            <label for="v-author" class="field-label">Author actor (required)</label>
+            <input id="v-author" name="authorActor" type="text" class="input" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="v-model" class="field-label">Verifier model</label>
+            <input id="v-model" name="verifierModel" type="text" class="input" placeholder="optional-model-id">
+          </div>
+          <div class="form-field">
+            <label for="v-evidence" class="field-label">Evidence paths (comma separated)</label>
+            <input id="v-evidence" name="evidencePaths" type="text" class="input" placeholder="artifacts/trace.json">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="v-summary" class="field-label">Summary (required)</label>
+          <textarea id="v-summary" name="summary" class="input textarea" rows="2" placeholder="Verified live UI flows and unit suite" required></textarea>
+        </div>
+      </div>
+
+      <p id="verdict-form-error" class="form-error" role="alert" aria-live="assertive"></p>
+
+      <div class="dialog-actions">
+        <button id="verdict-cancel-btn" type="button" class="btn btn--secondary">Cancel</button>
+        <button id="verdict-submit-btn" type="submit" class="btn btn--primary">Save verdict</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

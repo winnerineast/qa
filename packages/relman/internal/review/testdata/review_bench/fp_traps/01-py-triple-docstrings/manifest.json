@@ -1,0 +1,12 @@
+{
+  "id": "fp-01-py-triple-docstrings",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko", "structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting", "untyped escape", "comment violation", "5-item keep list"],
+  "description": "Deeply indented Python triple-quoted and prefixed docstrings must produce zero findings"
+}

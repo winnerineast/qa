@@ -1,0 +1,11 @@
+name = "relman_policy"
+version = "0.2.0"
+defaultTargets = ["RelmanPolicy"]
+
+[[lean_lib]]
+name = "RelmanPolicy"
+
+# Optional Mathlib dependency template for downstream repositories:
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"

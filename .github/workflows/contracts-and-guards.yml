@@ -1,0 +1,51 @@
+name: Contracts and Boundary Guards CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'plugins/**'
+      - '.claude-plugin/**'
+      - 'tests/integration/**'
+      - 'AGENTS.md'
+      - 'ARCHITECTURE.md'
+      - '.github/workflows/contracts-and-guards.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'plugins/**'
+      - '.claude-plugin/**'
+      - 'tests/integration/**'
+      - 'AGENTS.md'
+      - 'ARCHITECTURE.md'
+      - '.github/workflows/contracts-and-guards.yml'
+
+jobs:
+  verify-contracts-and-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/relman/go.mod
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Run contracts and structural boundary guard tests
+        run: python -m pytest -q tests/integration/test_contracts_and_boundaries.py
+
+      - name: Enforce English-only repository rule
+        working-directory: packages/relman
+        run: go run ./scripts/check-english -root ../..

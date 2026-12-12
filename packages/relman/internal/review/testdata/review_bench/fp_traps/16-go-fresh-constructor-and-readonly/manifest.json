@@ -1,0 +1,12 @@
+{
+  "id": "fp-16-go-fresh-constructor-and-readonly",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["field-leak", "shallow-module", "tangle"],
+  "description": "Go fresh constructor initialization, plain DTO fields, and scalar read-only getter copy must not trigger arch slop"
+}

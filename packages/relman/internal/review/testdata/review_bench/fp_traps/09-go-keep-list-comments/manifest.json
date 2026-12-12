@@ -1,0 +1,12 @@
+{
+  "id": "fp-09-go-keep-list-comments",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["5-item keep list", "narrating"],
+  "description": "License headers, go:embed directives, exported API docs, and causal external issue comments must pass"
+}

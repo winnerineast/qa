@@ -1,0 +1,107 @@
+# TestAgent Permission Matrix
+# Levels (most revealing -> least revealing):
+#   Standard: raw > pseudonymized > masked > abstracted > metadata_only > deny
+#   code_logic: full > abstracted > metadata_only > deny
+
+matrix_version = "2026-11-28.1"
+
+[category.secret_file]
+scope = "file"
+T0_LOCAL = "deny"
+T1_TRUSTED_HOST = "deny"
+T2_ENTERPRISE = "deny"
+T3_PUBLIC = "deny"
+
+[category.client_data]
+scope = "file"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "deny"
+T3_PUBLIC = "deny"
+
+# Third-party public OSS (`public_oss`): exempt from code_identifier, comment_doc_literal,
+# pii, infra_identifier, and file_path pseudonymization; only secret and business_term
+# spans are scanned/masked so vendor bundles stay readable without wasting parser/NER work.
+[category.public_oss]
+scope = "file"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "raw"
+T3_PUBLIC = "raw"
+
+[category.code_logic]
+scope = "file"
+T0_LOCAL = "full"
+T1_TRUSTED_HOST = "full"
+T2_ENTERPRISE = "full"
+T3_PUBLIC = "full"
+
+[category.test_output]
+scope = "file"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "raw"
+T3_PUBLIC = "pseudonymized"
+
+[category.secret]
+scope = "span"
+T0_LOCAL = "masked"
+T1_TRUSTED_HOST = "masked"
+T2_ENTERPRISE = "masked"
+T3_PUBLIC = "masked"
+
+[category.pii]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "pseudonymized"
+T3_PUBLIC = "pseudonymized"
+
+[category.infra_identifier]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "pseudonymized"
+T3_PUBLIC = "pseudonymized"
+
+[category.business_term]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "pseudonymized"
+T3_PUBLIC = "pseudonymized"
+
+[category.comment_doc_literal]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "raw"
+T3_PUBLIC = "pseudonymized"
+
+[category.code_identifier]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "raw"
+T3_PUBLIC = "pseudonymized"
+
+[category.file_path]
+scope = "span"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "raw"
+T3_PUBLIC = "pseudonymized"
+
+[category.ui_dom_tree]
+scope = "file"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "pseudonymized"
+T3_PUBLIC = "pseudonymized"
+
+[category.ui_screenshot]
+scope = "file"
+T0_LOCAL = "raw"
+T1_TRUSTED_HOST = "raw"
+T2_ENTERPRISE = "deny"
+T3_PUBLIC = "deny"

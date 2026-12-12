@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "testagent": {
+      "command": "testagent",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

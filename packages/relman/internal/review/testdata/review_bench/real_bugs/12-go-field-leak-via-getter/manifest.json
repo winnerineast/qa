@@ -1,0 +1,11 @@
+{
+  "id": "bug-12-go-field-leak-via-getter",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "mustFlag": ["field-leak", "Items"],
+  "description": "Outsider mutates Queue.items through Items() slice getter while Queue guards limit"
+}

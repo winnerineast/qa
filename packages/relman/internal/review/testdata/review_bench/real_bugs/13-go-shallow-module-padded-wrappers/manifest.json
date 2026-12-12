@@ -1,0 +1,11 @@
+{
+  "id": "bug-13-go-shallow-module-padded-wrappers",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "mustFlag": ["shallow-module", "api"],
+  "description": "Shallow package exporting 8 used operations padded with empty and forwarding wrapper helpers"
+}

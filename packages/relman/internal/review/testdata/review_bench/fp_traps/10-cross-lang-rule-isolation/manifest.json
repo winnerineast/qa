@@ -1,0 +1,12 @@
+{
+  "id": "fp-10-cross-lang-rule-isolation",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop"],
+  "expectedMax": 0,
+  "mustNotFlag": ["untyped escape", "stray debug logging"],
+  "description": "Python code and string literals mentioning TS/Go syntax must not trigger cross-language rules"
+}

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Enforce English-only repository rule
+        run: go run ./scripts/check-english
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run unit tests
+        run: CGO_ENABLED=0 go test -v -count=1 ./...
+
+      - name: Build static binary
+        run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/relman ./cmd/relman

@@ -1,0 +1,12 @@
+{
+  "id": "fp-12-go-embed-directive",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["narrating comment", "5-item keep list"],
+  "description": "Go //go:embed compiler directive above embed.FS must never trigger narrating comment or keep-list violation"
+}

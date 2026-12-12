@@ -1,0 +1,14 @@
+{
+  "name": "relman",
+  "displayName": "ReleaseManager",
+  "version": "2.0.0",
+  "description": "ReleaseManager: 23-tool MCP kernel and completion interlock for deterministic release qualification, 7-layer source review, 8-layer app validation, contiguous stack shipping with ProdPolicyLock, /ketchup sign-off briefings, formal statechart verification, SQLite forensics, governed harness evolution (SIM, Soft-HURT, Dream Replay), and CAB/IM8 audit bundles.",
+  "author": "ReleaseManager Maintainers",
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review my local Git changes across ReleaseManager's 7 review layers (`relman check`)",
+    "Check open PR/MR stack merge blockers and generate a /ketchup briefing (`relman pr --ketchup`)",
+    "Record an independent verification verdict and verify formal / policy invariants (`relman pass`)"
+  ]
+}

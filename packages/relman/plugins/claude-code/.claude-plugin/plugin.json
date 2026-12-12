@@ -1,0 +1,11 @@
+{
+  "name": "relman",
+  "version": "2.0.0",
+  "description": "ReleaseManager for Claude Code: 23-tool MCP kernel and completion interlock for deterministic PR/MR blocker gates, 7-layer source review, 8-layer web app validation, contiguous stack shipping with ProdPolicyLock, /ketchup briefings, formal statechart verification, SQLite forensics, governed harness evolution (SIM, Soft-HURT, Dream Replay), and CAB/IM8 audit bundles.",
+  "author": {
+    "name": "ReleaseManager Maintainers"
+  },
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}

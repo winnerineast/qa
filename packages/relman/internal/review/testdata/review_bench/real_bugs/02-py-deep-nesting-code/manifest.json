@@ -1,0 +1,11 @@
+{
+  "id": "bug-02-py-deep-nesting-code",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop"],
+  "mustFlag": ["deep nesting depth 5"],
+  "description": "Real 5-level nested executable Python control flow must trigger deep nesting"
+}

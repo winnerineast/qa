@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="ReleaseManager shield logo">
+  <path d="M64 15L108 30V62C108 88 86 105 64 113C42 105 20 88 20 62V30L64 15Z" fill="#0F172A" stroke="#E2E8F0" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 22L101 35V62C101 83 83 98 64 105C45 98 27 83 27 62V35L64 22Z" stroke="#14B8A6" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 65L57 78L86 48" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="36" r="4" fill="#38BDF8"/>
+</svg>

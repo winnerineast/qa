@@ -1,0 +1,13 @@
+{
+  "id": "fp-18-heldout-py-clean-pytest-monkeypatch",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "split": "held_out",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["time-in-test"],
+  "description": "Python pytest using monkeypatch and freezegun without real sleeps must not trigger time-in-test"
+}

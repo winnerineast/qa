@@ -1,0 +1,11 @@
+{
+  "id": "bug-03-ts-any-and-console-log",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "typescript",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop"],
+  "mustFlag": ["untyped escape", "stray debug logging"],
+  "description": "TypeScript untyped any escape and console.log must trigger Layer 1 deslop"
+}

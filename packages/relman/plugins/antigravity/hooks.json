@@ -1,0 +1,43 @@
+{
+  "relman-andon-guard": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "relman hook session-start",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "relman hook pre-tool-use",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command|mcp_agy-fast_fast_apply_edits|mcp_agy-fast_fast_run_checks",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "relman hook post-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "relman hook pre-stop",
+        "timeout": 5
+      }
+    ]
+  }
+}

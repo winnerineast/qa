@@ -1,0 +1,6 @@
+#!/bin/sh
+# Optional sample post-commit hook (copy into target `.git/hooks/post-commit` manually if desired).
+# Enqueues the new commit SHA into TestAgent's local queue without blocking git commit.
+TARGET_NAME="ontologyagent"
+SHA="$(git rev-parse HEAD)"
+python -m testagent.cli enqueue --target "$TARGET_NAME" --sha "$SHA" --reason "post-commit" >/dev/null 2>&1 || true

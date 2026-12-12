@@ -1,0 +1,12 @@
+{
+  "id": "fp-13-go-comment-mentions-ts-ignore",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["MUST_KILL", "@ts-ignore", "noqa"],
+  "description": "Go public doc comments discussing @ts-ignore or # noqa must not trigger JS/TS or Python MUST_KILL suppressions"
+}

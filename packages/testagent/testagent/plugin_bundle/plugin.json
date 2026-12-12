@@ -1,0 +1,14 @@
+{
+  "name": "testagent",
+  "displayName": "TestAgent",
+  "version": "1.4.0",
+  "description": "Proactive multi-model, privacy-tiered testing, Playwright UI Feature Map, and layered + Axiomatic FR-DP architecture governance agent.",
+  "author": "TestAgent Maintainers",
+  "repository": "https://github.ibm.com/ling-li2/QA",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run a full TestAgent audit (code, UI, architecture entropy, and Axiomatic FR-DP matrix) on this repo and summarize top actions",
+    "Bootstrap strict layered + Axiomatic FR-DP lower-triangular rules in testagent.arch.toml and verify decoupling",
+    "Verify my recent bug fixes and architecture refactors in TestAgent's isolated sandbox"
+  ]
+}

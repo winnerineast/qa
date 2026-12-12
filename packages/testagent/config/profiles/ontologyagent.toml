@@ -1,0 +1,35 @@
+# TestAgent Target Profile: OntologyAgent
+name = "ontologyagent"
+repo = "C:/dev/OntologyAgent"
+convention = "ontologyagent"
+presidio_model = "en_core_web_lg"
+redaction_terms_ref = "file:%LOCALAPPDATA%/testagent/ontologyagent/redaction_terms.txt"
+
+[commands]
+full_suite = ["powershell", "-NoProfile", "-File", "probe.ps1"]
+targeted = ["powershell", "-NoProfile", "-File", "probe.ps1"]
+guardrails = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_guardrails.py"]
+ui_check = ["powershell", "-NoProfile", "-File", "check_ui_ux.ps1", "-Offline"]
+
+[env]
+unset = ["PKG_RUN_LIVE", "PKG_RECORD"]
+
+[conventions]
+rules_file = "AGENTS.md"
+tracker = "action_tracking.md"
+briefs_dir = "docs/tasks"
+id_pattern = "ACT-(\\d+)"
+forbidden_words = ["sovereign", "air-gapped"]
+
+[files]
+secret_file = ["**/*.key", "**/*.token", "API KEY/**", "ICA Key.txt", "**/.env*"]
+client_data = ["data/eval_private/**", "data/**/*.db", "data/**/*.sqlite"]
+public_oss = ["adapters/ui_gateway/static/vendor/**"]
+ignore_review = ["adapters/ui_gateway/static/vendor/**", ".githooks/**"]
+
+[budget]
+scale = 1.0
+max_wall_s = 3600
+# Provisional base figures; calibrate with `testagent budget report --suggest`
+T2_ENTERPRISE = { calls = 60, tokens = 400000, wall_s = 1800 }
+T3_PUBLIC = { sessions = 10, wall_s = 1800 }

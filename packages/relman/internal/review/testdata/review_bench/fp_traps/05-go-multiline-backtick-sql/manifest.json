@@ -1,0 +1,12 @@
+{
+  "id": "fp-05-go-multiline-backtick-sql",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko", "structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting", "5-item keep list"],
+  "description": "Go multiline backtick raw SQL string with 24-space indent and inner comment characters"
+}

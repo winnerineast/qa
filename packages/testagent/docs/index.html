@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestAgent | Isolated Sandbox Testing and Architecture Governance</title>
+  <meta name="description" content="TestAgent evaluates software repositories in throwaway sandboxes with deterministic probes, architecture governance, and a four-tier AI sovereignty ladder.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main-heading">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" aria-label="TestAgent home">
+        <svg class="brand__mark" role="img" aria-label="TestAgent shield" viewBox="0 0 128 128" width="28" height="28" fill="none">
+          <path class="brand__shield" d="M64 14 L108 32 V66 C108 92 88 109 64 114 C40 109 20 92 20 66 V32 Z" stroke-width="5" stroke-linejoin="round"/>
+          <path class="brand__edge" d="M54 54 H74 M52 60 L60 78 M76 60 L68 78" stroke-width="4" stroke-linecap="round"/>
+          <circle class="brand__node" cx="48" cy="54" r="7"/>
+          <circle class="brand__node" cx="80" cy="54" r="7"/>
+          <circle class="brand__node brand__node--ok" cx="64" cy="84" r="7"/>
+        </svg>
+        <span>TestAgent</span>
+      </a>
+
+      <search class="nav-search">
+        <form class="nav-search__form" id="tool-search-form" action="#sovereignty">
+          <label class="visually-hidden" for="tool-jump">Filter MCP tools or jump</label>
+          <input class="nav-search__input" id="tool-jump" name="q" type="search" placeholder="Filter 9 MCP tools (press Enter)" autocomplete="off">
+        </form>
+      </search>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#philosophy">Philosophy</a></li>
+          <li><a href="#system-map">Architecture</a></li>
+          <li><a href="#sovereignty">Sovereignty</a></li>
+          <li><a class="key key--nav" href="#install">Install</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="main-heading">
+      <canvas class="ascii-field" id="hero-field" aria-hidden="true"></canvas>
+      <div class="container hero__container">
+        <div class="hero__corridor">
+          <h1 id="main-heading" tabindex="-1">Verify codebases without touching them.</h1>
+          <p class="lead">Deterministic probes, architecture governance, and four-tier AI sovereignty in throwaway sandboxes.</p>
+
+          <div class="hero__actions">
+            <a class="key key--primary" href="#install">Install TestAgent</a>
+            <a class="key" href="#system-map">Inspect architecture</a>
+          </div>
+
+          <div class="cmd-chip">
+            <code id="hero-install-cmd">uv tool install "git+https://github.ibm.com/ling-li2/TestAgent.git"</code>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="hero-install-cmd" aria-label="Copy install command">
+                <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+
+          <div class="hero__field-bar">
+            <p class="hero__fact">Zero target writes. 152 offline tests.</p>
+            <button type="button" class="field-toggle" id="field-toggle" aria-pressed="false">Pause field</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band graphite" id="install" aria-labelledby="install-heading">
+      <div class="container">
+        <div class="head-block">
+          <h2 id="install-heading">Install into your coding agent</h2>
+          <p class="lead">One CLI registers the skill, rules, and nine stdio MCP tools.</p>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tablist" focusgroup="tablist nomemory" aria-label="Installation method">
+            <button type="button" class="tab-btn" role="tab" id="tab-cli" aria-selected="true" focusgroupstart>Antigravity and Claude Code</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-market" aria-selected="false" tabindex="-1">Claude marketplace</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-source" aria-selected="false" tabindex="-1">Source checkout</button>
+          </div>
+
+          <div class="tab-panels">
+            <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" tabindex="0">
+              <div class="install-panel-body">
+                <figure class="code-pane">
+                  <div class="code-pane__head">
+                    <figcaption id="cap-cli">Three commands for isolated global install</figcaption>
+                    <span class="copy">
+                      <button type="button" class="copy-button" command="--copy" commandfor="code-cli" aria-label="Copy global install commands">
+                        <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="9" y="9" width="13" height="13" rx="2"/>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        <svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                        <span>Copy</span>
+                      </button>
+                      <span class="tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre role="region" aria-labelledby="cap-cli" tabindex="0"><code id="code-cli"><span class="token-hl">uv tool install</span> "git+https://github.ibm.com/ling-li2/TestAgent.git"
+<span class="token-hl">testagent setup</span> --with-ui
+<span class="token-hl">testagent install-plugin</span> --agent all</code></pre>
+                </figure>
+
+                <div class="mapping-pane">
+                  <h3>Installed bundle</h3>
+                  <dl class="spec-dl">
+                    <div class="spec-dl__row">
+                      <dt>Binary</dt>
+                      <dd>CLI, Chromium, spaCy NLP.</dd>
+                    </div>
+                    <div class="spec-dl__row">
+                      <dt>Agent hooks</dt>
+                      <dd>Antigravity, Claude skill and MCP.</dd>
+                    </div>
+                    <div class="spec-dl__row">
+                      <dt>First run</dt>
+                      <dd>Zero-config check on any repo.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-market" aria-labelledby="tab-market" hidden="until-found">
+              <div class="install-panel-body">
+                <figure class="code-pane">
+                  <div class="code-pane__head">
+                    <figcaption id="cap-market">Register in Claude Code</figcaption>
+                    <span class="copy">
+                      <button type="button" class="copy-button" command="--copy" commandfor="code-market" aria-label="Copy Claude marketplace commands">
+                        <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="9" y="9" width="13" height="13" rx="2"/>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        <svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                        <span>Copy</span>
+                      </button>
+                      <span class="tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre role="region" aria-labelledby="cap-market" tabindex="0"><code id="code-market"><span class="token-hl">claude plugin marketplace add</span> https://github.ibm.com/ling-li2/TestAgent.git
+<span class="token-hl">claude plugin install</span> testagent</code></pre>
+                </figure>
+
+                <div class="mapping-pane">
+                  <h3>Plugin manifests</h3>
+                  <dl class="spec-dl">
+                    <div class="spec-dl__row">
+                      <dt>marketplace.json</dt>
+                      <dd>Skill and stdio server entry.</dd>
+                    </div>
+                    <div class="spec-dl__row">
+                      <dt>.mcp.json</dt>
+                      <dd>Exposes nine sandbox MCP tools.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-source" aria-labelledby="tab-source" hidden="until-found">
+              <div class="install-panel-body">
+                <figure class="code-pane">
+                  <div class="code-pane__head">
+                    <figcaption id="cap-source">Editable source setup</figcaption>
+                    <span class="copy">
+                      <button type="button" class="copy-button" command="--copy" commandfor="code-source" aria-label="Copy source checkout commands">
+                        <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="9" y="9" width="13" height="13" rx="2"/>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        <svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                        <span>Copy</span>
+                      </button>
+                      <span class="tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre role="region" aria-labelledby="cap-source" tabindex="0"><code id="code-source"><span class="token-hl">py -3.13 -m venv</span> .venv --system-site-packages
+<span class="token-hl">pip install</span> -r requirements-dev.txt
+<span class="token-hl">pip install</span> --no-build-isolation --no-deps -e .
+<span class="token-hl">.venv\Scripts\python -m pytest</span> -q -m "not live"</code></pre>
+                </figure>
+
+                <div class="mapping-pane">
+                  <h3>Source guarantees</h3>
+                  <dl class="spec-dl">
+                    <div class="spec-dl__row">
+                      <dt>Stdlib first</dt>
+                      <dd>Zero dependencies past requirements-dev.txt.</dd>
+                    </div>
+                    <div class="spec-dl__row">
+                      <dt>Offline gate</dt>
+                      <dd>152 offline tests pass without Ollama.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-paper-alt" id="philosophy" aria-labelledby="philosophy-heading">
+      <div class="container philosophy-layout">
+        <div class="philosophy-layout__nav">
+          <h2 id="philosophy-heading">Built as a fail-closed oracle</h2>
+          <p class="lead">Five invariants govern every probe and refactor.</p>
+
+          <div class="pillar-list" role="group" aria-label="Core design pillars">
+            <button type="button" class="pillar-btn" data-pillar="protocol" aria-pressed="true">
+              <span class="pillar-btn__idx">01</span>
+              <span>Protocol-first core</span>
+            </button>
+            <button type="button" class="pillar-btn" data-pillar="isolation" aria-pressed="false">
+              <span class="pillar-btn__idx">02</span>
+              <span>Zero-write isolation</span>
+            </button>
+            <button type="button" class="pillar-btn" data-pillar="sovereignty" aria-pressed="false">
+              <span class="pillar-btn__idx">03</span>
+              <span>Fail-closed sovereignty</span>
+            </button>
+            <button type="button" class="pillar-btn" data-pillar="evidence" aria-pressed="false">
+              <span class="pillar-btn__idx">04</span>
+              <span>Two-layer evidence</span>
+            </button>
+            <button type="button" class="pillar-btn" data-pillar="entropy" aria-pressed="false">
+              <span class="pillar-btn__idx">05</span>
+              <span>Isomorphic deletion</span>
+            </button>
+          </div>
+        </div>
+
+        <article class="cut philosophy-panel" aria-label="Selected design pillar">
+          <div>
+            <div class="arch-inspector__head">
+              <h3 id="pillar-title">Protocol-first core</h3>
+              <span class="inspector-badge" id="pillar-ref">DESIGN.md §1, §4</span>
+            </div>
+
+            <dl class="philosophy-dl">
+              <div>
+                <dt>Invariant</dt>
+                <dd id="pillar-invariant">Core consumes SARIF 2.1.0, JUnit XML, git diff, MCP, and LanguageSpec.</dd>
+              </div>
+              <div>
+                <dt>Mechanism</dt>
+                <dd id="pillar-mechanism">Stdlib parsers and Tree-sitter across six languages.</dd>
+              </div>
+              <div>
+                <dt>Fail-closed rule</dt>
+                <dd id="pillar-rejection">Missing tools emit explicit status codes, never regex guesswork.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <ol class="method-loop" aria-label="Closed-loop methodology">
+            <li class="method-step is-active" data-stage="discover">
+              <b>Discover</b>
+              <span>Feature, Arch maps</span>
+            </li>
+            <li class="method-step" data-stage="analyze">
+              <b>Analyze</b>
+              <span>Probes, entropy</span>
+            </li>
+            <li class="method-step" data-stage="gate">
+              <b>Gate</b>
+              <span>Egress, replay</span>
+            </li>
+            <li class="method-step" data-stage="verify">
+              <b>Verify</b>
+              <span>Sandbox proof</span>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-paper" id="system-map" aria-labelledby="arch-heading">
+      <div class="container">
+        <div class="head-split">
+          <h2 id="arch-heading">Seven layers, zero circular imports</h2>
+          <p class="lead">Inspect layers and the FR-DP lower-triangular matrix in testagent.arch.toml.</p>
+        </div>
+
+        <div class="arch-diagram">
+          <div class="arch-graph" data-tabs>
+            <div class="tablist" focusgroup="tablist nomemory" aria-label="Architecture views">
+              <button type="button" class="tab-btn" role="tab" id="tab-dag" aria-selected="true" focusgroupstart>Layer graph</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-fr-matrix" aria-selected="false" tabindex="-1">FR-DP matrix</button>
+            </div>
+
+            <div class="tab-panels">
+              <div role="tabpanel" id="panel-dag" aria-labelledby="tab-dag" tabindex="0">
+                <div class="arch-panel-body">
+                  <svg class="arch-edges" viewBox="0 0 700 44" aria-hidden="true">
+                    <line class="arch-edge" data-edge="infra" x1="50" y1="22" x2="150" y2="22"/>
+                    <line class="arch-edge" data-edge="arch" x1="150" y1="22" x2="250" y2="22"/>
+                    <line class="arch-edge" data-edge="ui" x1="250" y1="22" x2="350" y2="22"/>
+                    <line class="arch-edge" data-edge="probes" x1="350" y1="22" x2="450" y2="22"/>
+                    <line class="arch-edge" data-edge="feedback" x1="450" y1="22" x2="550" y2="22"/>
+                    <line class="arch-edge" data-edge="cli" x1="550" y1="22" x2="650" y2="22"/>
+                    <polyline class="arch-edge" data-edge="arch" points="150,22 150,6 350,6 350,22"/>
+                    <polyline class="arch-edge" data-edge="feedback" points="250,22 250,38 550,38 550,22"/>
+                  </svg>
+
+                  <div class="layer-nodes" role="group" aria-label="Architecture layers">
+                    <button type="button" class="layer-node" data-layer="core" aria-pressed="true">
+                      <span class="layer-node__rank">01</span>
+                      <span>core</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="infra" aria-pressed="false">
+                      <span class="layer-node__rank">02</span>
+                      <span>infra</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="arch" aria-pressed="false">
+                      <span class="layer-node__rank">03</span>
+                      <span>arch</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="ui" aria-pressed="false">
+                      <span class="layer-node__rank">04</span>
+                      <span>ui</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="probes" aria-pressed="false">
+                      <span class="layer-node__rank">05</span>
+                      <span>probes</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="feedback" aria-pressed="false">
+                      <span class="layer-node__rank">06</span>
+                      <span>feedback</span>
+                    </button>
+                    <button type="button" class="layer-node" data-layer="cli" aria-pressed="false">
+                      <span class="layer-node__rank">07</span>
+                      <span>cli</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-fr-matrix" aria-labelledby="tab-fr-matrix" hidden="until-found">
+                <div class="fr-matrix-wrap">
+                  <table class="fr-grid">
+                    <caption>Decoupled FR-DP matrix</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Layer</th>
+                        <th scope="col">Dp1</th>
+                        <th scope="col">Dp2</th>
+                        <th scope="col">Dp3</th>
+                        <th scope="col">Dp4</th>
+                        <th scope="col">Dp5</th>
+                        <th scope="col">Dp6</th>
+                        <th scope="col">Dp7</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="core" aria-pressed="true">Fr1 core</button></th>
+                        <td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="infra" aria-pressed="false">Fr2 infra</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="arch" aria-pressed="false">Fr3 arch</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="ui" aria-pressed="false">Fr4 ui</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="probes" aria-pressed="false">Fr5 probes</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="feedback" aria-pressed="false">Fr6 feedback</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--self"><code>X</code></td><td class="fr-cell--zero"><code>.</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><button type="button" class="fr-row-btn" data-layer="cli" aria-pressed="false">Fr7 cli</button></th>
+                        <td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--lower"><code>x</code></td><td class="fr-cell--self"><code>X</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="arch-legend">
+              <span>max_cycles = 0, fr_upper_violations = 0</span>
+              <span>Zero upper-triangle dependencies.</span>
+            </div>
+          </div>
+
+          <aside class="cut arch-inspector" aria-label="Selected layer details">
+            <div>
+              <div class="arch-inspector__head">
+                <h3 id="layer-title">core</h3>
+                <span class="inspector-badge" id="layer-role">Zero-dependency contracts</span>
+              </div>
+
+              <dl class="inspector-dl">
+                <div>
+                  <dt>Globs</dt>
+                  <dd id="layer-globs">testagent/contracts.py, testagent/paths.py, testagent/jsonparse.py</dd>
+                </div>
+                <div>
+                  <dt>Forbids imports from</dt>
+                  <dd id="layer-forbids">all downstream layers (allow_imports_from = [])</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="stats" aria-label="Measured self-audit baseline">
+              <div>
+                <b>56 to 28</b>
+                <span>entropy score</span>
+              </div>
+              <div>
+                <b>2 to 0</b>
+                <span>import cycles</span>
+              </div>
+              <div>
+                <b>0</b>
+                <span>layer violations</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-paper-alt" id="sovereignty" aria-labelledby="sovereignty-heading">
+      <div class="container">
+        <div class="head-split">
+          <h2 id="sovereignty-heading">Four tiers of code sovereignty</h2>
+          <p class="lead">Every model route passes a fail-closed matrix before egress.</p>
+        </div>
+
+        <table class="ledger">
+          <caption>PermissionMatrix and EgressGuard policy</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tier</th>
+              <th scope="col">Runtime</th>
+              <th scope="col">Egress filter</th>
+              <th scope="col">Visuals</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-featured">
+              <th scope="row">Tier 0 local</th>
+              <td data-label="Runtime"><code class="mono-val">T0_LOCAL</code> Local probes, Ollama</td>
+              <td data-label="Egress filter">Secrets masked</td>
+              <td data-label="Visuals">Vision, screenshots</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 1 trusted</th>
+              <td data-label="Runtime"><code class="mono-val">T1_TRUSTED_HOST</code> Owner HTTPS</td>
+              <td data-label="Egress filter">Secrets masked</td>
+              <td data-label="Visuals">Max vision tier</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 2 enterprise</th>
+              <td data-label="Runtime"><code class="mono-val">T2_ENTERPRISE</code> Enterprise AI, claude</td>
+              <td data-label="Egress filter">PII masked</td>
+              <td data-label="Visuals">Screenshots denied</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 3 public</th>
+              <td data-label="Runtime"><code class="mono-val">T3_PUBLIC</code> codex, agy, GitHub</td>
+              <td data-label="Egress filter">vault.db masking</td>
+              <td data-label="Visuals">Text only</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="switcher-block" data-tabs>
+          <div class="switcher-head">
+            <div class="tablist" focusgroup="tablist nomemory" aria-label="Execution modes and MCP tools">
+              <button type="button" class="tab-btn" role="tab" id="tab-modes" aria-selected="true" focusgroupstart>Check modes</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-mcp" aria-selected="false" tabindex="-1">Nine MCP tools</button>
+            </div>
+            <span class="switcher-status" id="mcp-filter-status" role="status"></span>
+          </div>
+
+          <div class="tab-panels">
+            <div role="tabpanel" id="panel-modes" aria-labelledby="tab-modes" tabindex="0">
+              <div class="switcher-panel-body">
+                <table class="ledger">
+                  <caption>testagent check presets</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mode</th>
+                      <th scope="col">Scope</th>
+                      <th scope="col">Model usage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">quick</th>
+                      <td data-label="Scope">Diff lint, tests, smoke</td>
+                      <td data-label="Model usage">Deterministic only</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">standard</th>
+                      <td data-label="Scope">Offline probes, UI, arch</td>
+                      <td data-label="Model usage">Deterministic only</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">deep</th>
+                      <td data-label="Scope">Standard plus review, vision</td>
+                      <td data-label="Model usage">Tier-bounded fallback</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden="until-found">
+              <div class="switcher-panel-body">
+                <table class="ledger" id="mcp-tools-table">
+                  <caption>Nine MCP tools exposed by testagent mcp</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Tool</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-tool="testagent_check check quick standard deep arch ui">
+                      <th scope="row">testagent_check</th>
+                      <td data-label="Action">Run check by mode and focus.</td>
+                    </tr>
+                    <tr data-tool="testagent_list_findings findings filter severity">
+                      <th scope="row">testagent_list_findings</th>
+                      <td data-label="Action">Filter findings by severity or state.</td>
+                    </tr>
+                    <tr data-tool="testagent_get_finding evidence detail">
+                      <th scope="row">testagent_get_finding</th>
+                      <td data-label="Action">Inspect evidence by fingerprint.</td>
+                    </tr>
+                    <tr data-tool="testagent_latest_run summary metrics">
+                      <th scope="row">testagent_latest_run</th>
+                      <td data-label="Action">Return latest run metrics.</td>
+                    </tr>
+                    <tr data-tool="testagent_verify_fix sandbox fix">
+                      <th scope="row">testagent_verify_fix</th>
+                      <td data-label="Action">Verify patch inside sandbox.</td>
+                    </tr>
+                    <tr data-tool="testagent_set_lifecycle triage suppress wont_fix">
+                      <th scope="row">testagent_set_lifecycle</th>
+                      <td data-label="Action">Update finding lifecycle state.</td>
+                    </tr>
+                    <tr data-tool="testagent_arch_map architecture mermaid graph fr matrix">
+                      <th scope="row">testagent_arch_map</th>
+                      <td data-label="Action">Inspect ArchMap, Mermaid, FR-DP matrix.</td>
+                    </tr>
+                    <tr data-tool="testagent_arch_plan refactor task pool">
+                      <th scope="row">testagent_arch_plan</th>
+                      <td data-label="Action">List RefactorTask callers and tests.</td>
+                    </tr>
+                    <tr data-tool="testagent_verify_refactor refactor deleted entropy">
+                      <th scope="row">testagent_verify_refactor</th>
+                      <td data-label="Action">Verify deletions and entropy delta.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-paper" id="questions" aria-labelledby="faq-heading">
+      <div class="container faq-layout">
+        <div class="faq-layout__head">
+          <h2 id="faq-heading">Questions engineers ask</h2>
+          <p class="lead">Constraints enforced every run.</p>
+        </div>
+
+        <div class="faq-list" role="region" aria-label="Frequently asked questions">
+          <details class="faq-item" name="faq" open>
+            <summary>Does it modify scanned repos?</summary>
+            <div class="faq-item__body">
+              <p>No. Runs use sandboxes under TESTAGENT_HOME.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" name="faq">
+            <summary>What if Ollama is absent?</summary>
+            <div class="faq-item__body">
+              <p>Quick and standard modes stay offline cleanly.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" name="faq">
+            <summary>How are secrets protected?</summary>
+            <div class="faq-item__body">
+              <p>EgressGuard denies secret files and masks PII pre-egress.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" name="faq">
+            <summary>Why exclude vendor JS folders?</summary>
+            <div class="faq-item__body">
+              <p>Minified bundles skip scans while HTML scripts stay tracked.</p>
+            </div>
+          </details>
+
+          <details class="faq-item" name="faq">
+            <summary>Can swarms verify deleted modules?</summary>
+            <div class="faq-item__body">
+              <p>Yes. testagent_verify_refactor checks callers, entropy, and suite.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band-close" id="ready" aria-labelledby="ready-heading">
+      <div class="container close-band">
+        <div class="close-band__copy">
+          <h2 id="ready-heading">Run a check outside your repo</h2>
+          <p class="lead">Quick mode, isolated artifacts.</p>
+        </div>
+
+        <div class="close-band__action">
+          <div class="cmd-chip">
+            <code id="close-check-cmd">testagent check C:\dev\my_app --mode quick</code>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="close-check-cmd" aria-label="Copy quick check command">
+                <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-mast">
+        <div class="footer-wordmark">TestAgent</div>
+        <nav aria-label="Footer">
+          <ul class="footer-links">
+            <li><a href="../DESIGN.md">Specification</a></li>
+            <li><a href="../README.md">User guide</a></li>
+            <li><a href="../testagent.arch.toml">Architecture rules</a></li>
+            <li><a href="https://github.ibm.com/ling-li2/TestAgent">Repository</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="footer-colophon">Python 3.13, isolated sandboxes, zero target writes.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "fp-07-non-source-docs-config-pdf",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "mixed",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko", "structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["TODO", "any", "console.log", "5-item keep list"],
+  "description": "Markdown, YAML, TOML, plain text, and PDF files must be skipped cleanly"
+}

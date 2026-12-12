@@ -1,0 +1,11 @@
+{
+  "id": "bug-01-py-swallowed-except-pass",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop"],
+  "mustFlag": ["empty catch"],
+  "description": "Swallowed Python except: pass block must be caught by Layer 1 deslop"
+}

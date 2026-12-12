@@ -1,0 +1,11 @@
+{
+  "id": "bug-04-go-ignored-err-and-interface-any",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop"],
+  "mustFlag": ["empty catch or ignored error", "untyped escape", "stray debug logging"],
+  "description": "Go ignored error call, interface{}, and fmt.Println must trigger Layer 1 deslop"
+}

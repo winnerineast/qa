@@ -1,0 +1,8 @@
+/bin/
+/relman
+/relman.exe
+/.relman/
+coverage.out
+*.tmp
+*.log
+.DS_Store

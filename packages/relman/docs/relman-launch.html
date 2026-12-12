@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ReleaseManager (relman v3.0) &mdash; Ship Agent Code With Proof</title>
+<meta name="description" content="How to use relman v3.0 and how its deterministic release gates, formal proofs, and 4-loop governed evolution kernel guarantee software release quality.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* One accent, on the primary action only. Hairline rules, no shadows. */
+  :root {
+    --bg: #f5f3ee;
+    --panel: #fbfaf6;
+    --fg: #1f2328;
+    --muted: #5a6170;
+    --rule: #d9d5cb;
+    --accent: #b4441f;
+    --accent-ink: #fffaf6;
+    --code-bg: #171a20;
+    --code-fg: #e4e8ee;
+    --code-border: #2a2f3a;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+    color-scheme: light;
+  }
+
+  @property --fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding-block: 40px 48px; }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+  .skip-link:focus {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    z-index: 20;
+    padding: 8px 14px;
+    background: var(--fg);
+    color: var(--bg);
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  h1, h2, h3 { font-weight: 400; line-height: 1.2; text-wrap: balance; margin: 0 0 12px; }
+  h1 { font-family: var(--serif); font-size: clamp(2.75rem, 7vw, 4.5rem); letter-spacing: -0.015em; }
+  h2 { font-family: var(--serif); font-size: clamp(1.75rem, 3.2vw, 2.25rem); margin: 0 0 14px; }
+  h3 { font-family: var(--sans); font-weight: 600; font-size: 1rem; margin: 0 0 6px; }
+  p { margin: 0 0 16px; max-width: 66ch; }
+  .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  .label.gap { margin-top: 44px; }
+  .muted { color: var(--muted); }
+  code, pre { font-family: var(--mono); }
+  p code, li code, td code, h3 code {
+    font-size: 0.88em;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  section { padding-block: 40px; border-bottom: 1px solid var(--rule); }
+  .panel-inner > section:first-child { padding-top: 28px; }
+  .panel-inner > section:last-child { border-bottom: 0; padding-bottom: 24px; }
+
+  .hero { padding-block: 16px 36px; border-bottom: 0; }
+  .lede { font-size: 1.125rem; color: var(--muted); margin: 0 0 24px; max-width: 62ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 42px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-ghost {
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 42px;
+    padding: 8px 16px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--fg);
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-ghost:disabled { opacity: 0.4; cursor: default; }
+  .btn:focus-visible, .btn-ghost:focus-visible, .copy-button:focus-visible, main:focus {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  /* Quick-glance metrics strip */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 0;
+    list-style: none;
+  }
+  .metrics li { min-width: 0; }
+  .metrics .num {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.85rem;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+  .metrics .cap {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Accessible single-row scrolling tabbar with edge fades */
+  .tabbar {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--rule);
+    margin: 0 0 4px;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+    --fade-size: 2.25rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+  .tabbar::-webkit-scrollbar { display: none; }
+  @keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+  @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+
+  .tabbar button {
+    position: relative;
+    flex: none;
+    font: inherit;
+    font-size: 0.9375rem;
+    min-block-size: 44px;
+    background: none;
+    border: 0;
+    padding: 10px 14px;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--fg); }
+  .tabbar button[aria-selected="true"] { color: var(--fg); }
+  .tabbar button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 8px 0;
+    border-block-end: 2px solid var(--fg);
+  }
+  .tabbar button:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
+
+  /* Keep styling inside .panel-inner so [hidden="until-found"] panels leave zero gap */
+  .tabpanel { margin: 0; padding: 0; border: 0; }
+
+  /* Quality guarantee grid & principle cards */
+  .guarantees { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .guarantee {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+  .guarantee .myth {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .guarantee .myth b { display: block; color: var(--fg); font-family: var(--sans); font-size: 0.9375rem; margin-bottom: 4px; }
+  .guarantee p { margin: 0 0 8px; font-size: 0.9375rem; max-width: 62ch; }
+  .guarantee .mech { color: var(--muted); font-size: 0.875rem; margin: 0; }
+
+  /* Example change */
+  .example { margin: 0 0 20px; }
+  .example .del { color: var(--muted); text-decoration: line-through; }
+  .example .add { font-weight: 600; }
+
+  /* Layer rows: one drawing, one check, one finding each */
+  .layers { border-bottom: 1px solid var(--rule); }
+  .layer {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .layer .n { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  .layer p { margin: 0 0 6px; max-width: 62ch; font-size: 0.9375rem; }
+  .layer .case { color: var(--muted); margin-bottom: 0; }
+  .layer .case b { color: var(--fg); font-weight: 600; }
+
+  /* Layer drawings: lines, nodes, and marks in the text color */
+  .g { width: 120px; height: 84px; display: block; }
+  .g .box { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .g .ln { fill: none; stroke: var(--fg); stroke-width: 1.25; }
+  .g .mut { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .g .ring { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+  .g .stop { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+  .g .fill { fill: var(--fg); }
+  .g .x { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; }
+  .g .t { font-family: var(--mono); font-size: 8.5px; fill: var(--muted); }
+  .g .tb { font-family: var(--mono); font-size: 8.5px; font-weight: 600; fill: var(--fg); }
+  .g .tb.inv { fill: var(--bg); }
+
+  /* Gate matrix */
+  .matrix { display: block; width: 100%; height: auto; }
+  .matrix text { font-family: var(--sans); font-size: 13px; fill: var(--muted); }
+  .matrix .head { font-size: 13px; fill: var(--fg); font-weight: 600; }
+  .matrix .tier { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .matrix .pr { font-family: var(--mono); font-size: 14px; fill: var(--fg); }
+  .matrix .rule { stroke: var(--rule); stroke-width: 1; }
+  .matrix .track { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
+  .matrix .ceiling { stroke: var(--fg); stroke-width: 1.25; stroke-dasharray: 6 5; fill: none; }
+  .matrix .pass { fill: var(--fg); }
+  .matrix .wait { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+  .matrix .blocked { stroke: var(--fg); stroke-width: 1.75; stroke-linecap: round; fill: none; }
+  .matrix .none { stroke: var(--muted); stroke-width: 1.25; stroke-linecap: round; }
+  .matrix .legend text { font-size: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .matrix .ceiling { stroke-dashoffset: 0; animation: draw 1.2s ease both; }
+    @keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+  }
+
+  .arch .badge { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+  .arch .code { font-family: var(--mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+  .arch .dashbox { fill: var(--panel); stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 3; }
+  .arch .dashlink { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 3; }
+
+  .lean .code { font-family: var(--mono); font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--fg); }
+  .lean .code.inv { fill: var(--bg); }
+  .lean .heavy { fill: var(--bg); stroke: var(--fg); stroke-width: 3; }
+  .lean .gap { fill: none; stroke: var(--rule); stroke-width: 1.25; stroke-dasharray: 3 4; }
+  .lean .tip { fill: var(--fg); }
+  .lean rect.focal { stroke: var(--fg); stroke-width: 1.5; }
+  .lean { display: block; width: 100%; height: auto; }
+  .lean text { font-family: var(--sans); font-size: 13px; fill: var(--fg); }
+  .lean .h { font-size: 14px; font-weight: 600; }
+  .lean .s { font-size: 11px; fill: var(--muted); }
+  .lean .t { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .lean .tb { font-family: var(--mono); font-size: 10px; font-weight: 600; fill: var(--fg); }
+  .lean .box { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .lean .ln { fill: none; stroke: var(--fg); stroke-width: 1.25; }
+  .lean .dash { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+  .lean .stop { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+  .lean .fill { fill: var(--fg); }
+  .lean .x { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; }
+  .lean .ring { fill: var(--bg); stroke: var(--fg); stroke-width: 1.25; }
+
+  .chip-planned {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1px 8px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .note { font-size: 0.875rem; color: var(--muted); margin: 18px 0 8px; max-width: 65ch; }
+
+  /* Wide SVG scroll wrapper */
+  .arch-wrap { overflow-x: auto; }
+  .arch { display: block; width: 100%; min-width: 720px; height: auto; }
+  .arch text { font-family: var(--sans); font-size: 13px; fill: var(--fg); }
+  .arch .h { font-size: 15px; font-weight: 600; }
+  .arch .s { font-size: 11px; fill: var(--muted); }
+  .arch .l { font-family: var(--mono); font-size: 12px; }
+  .arch .box { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .arch .big { stroke: var(--muted); }
+  .arch .focal { stroke: var(--fg); stroke-width: 1.5; }
+  .arch .link { fill: none; stroke: var(--fg); stroke-width: 1.25; }
+  .arch .tip { fill: var(--fg); }
+
+  /* Code blocks & accessible copy button */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 16px 48px 16px 20px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  pre:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+  .copyable { margin-top: 10px; display: flex; align-items: flex-start; gap: 8px; }
+  .copyable pre { flex: 1; min-width: 0; }
+  .copyable .copy { flex: none; order: 1; position: relative; }
+  .copy-button {
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--code-border);
+    background: var(--code-bg);
+    color: var(--code-fg);
+    cursor: pointer;
+  }
+  .copy-button .icon-check { display: none; }
+  .copy-button[data-copied] .icon-copy { display: none; }
+  .copy-button[data-copied] .icon-check { display: block; }
+  .copy-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 6px);
+    inset-inline-end: 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .copy-button[data-copied] + .copy-tip,
+  .copy-button[data-failed] + .copy-tip { opacity: 1; }
+
+  @media (hover: hover) {
+    .copyable { display: block; position: relative; }
+    .copyable .copy { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; }
+    .copyable .copy-button { opacity: 0; transition: opacity 0.15s; }
+    .copyable:hover .copy-button,
+    .copyable:focus-within .copy-button,
+    .copyable .copy-button:focus-visible,
+    .copyable .copy-button[data-copied],
+    .copyable .copy-button[data-failed] { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copyable .copy-button, .copy-tip { transition: none; }
+  }
+
+  /* How to use playbooks & comparison table */
+  .steps { display: grid; gap: 28px; }
+  .steps > div { min-width: 0; }
+  .playbook-grid { display: grid; gap: 24px; margin-top: 12px; }
+  .play-card {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 0;
+  }
+  .play-card p { font-size: 0.9375rem; color: var(--muted); margin-bottom: 10px; max-width: 65ch; }
+
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table.surface-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 520px;
+  }
+  .surface-table caption {
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .surface-table th, .surface-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .surface-table th[scope="col"] {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom-color: var(--fg);
+  }
+  .surface-table th[scope="row"] { font-weight: 600; color: var(--fg); width: 22%; }
+
+  /* Walkthrough stepper */
+  .stepper { display: none; }
+  .js .stepper { display: block; }
+  .js .static-steps { display: none; }
+  .static-steps { margin: 0; padding-left: 20px; }
+  .static-steps li { margin-bottom: 12px; }
+  .stack { list-style: none; margin: 0; padding: 0; }
+  .stack li { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .stack .pr { font-family: var(--mono); font-size: 0.875rem; color: var(--muted); }
+  .stack .state { font-size: 0.9375rem; text-align: right; }
+  .stack li[data-status="blocked"] .state, .stack li[data-status="verified"] .state { font-weight: 600; }
+  .stack li[data-status="wait"] .state { color: var(--muted); }
+  .stack li[data-status="blocked"] .state::before { content: "\2715  "; }
+  .stack li[data-status="ok"] .state::before { content: "\2713  "; }
+  .stack li[data-status="verified"] .state::before { content: "\25C6  "; }
+  .stack li[data-status="wait"] .state::before { content: "\25CB  "; }
+  .scene { padding: 24px 0 12px; min-height: 112px; }
+  .scene h3 { font-size: 1.125rem; margin: 4px 0 6px; }
+  .scene .exit-code { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); margin: 0 0 4px; }
+  .scene .scene-note { font-size: 0.9375rem; color: var(--muted); margin: 0; max-width: 62ch; }
+  .controls { display: flex; align-items: center; gap: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .controls .count { margin-right: auto; color: var(--muted); font-size: 0.9375rem; }
+
+  footer { padding-top: 24px; border-top: 1px solid var(--rule); }
+
+  @media (max-width: 680px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guarantee { grid-template-columns: 1fr; gap: 8px; }
+    .layer { grid-template-columns: 1fr; gap: 12px; }
+    .stack li { grid-template-columns: 48px 1fr; }
+    .stack .state { grid-column: 2; text-align: left; }
+    .controls .count { order: -1; width: 100%; margin: 0; }
+    .matrix text { font-size: 11px; }
+    .matrix .head { font-size: 11px; }
+  }
+</style>
+<noscript>
+  <style>
+    .tabpanel[hidden] {
+      display: block !important;
+      content-visibility: visible !important;
+    }
+    .tabbar { display: none; }
+  </style>
+</noscript>
+</head>
+<body>
+<div class="wrap">
+
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="hero">
+    <p class="label">relman v3.0 &middot; Governed Release Manager</p>
+    <h1>Ship agent code with proof.</h1>
+    <p class="lede">AI coding agents write diffs at machine speed&mdash;and occasionally delete <code>requireAuth</code> while bragging about faster queries. <code>relman</code> pairs deterministic release gates with a 4-loop governed evolution kernel for Claude Code and Antigravity.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#panel-usage">Start in 3 minutes</a>
+      <a class="btn-ghost" href="#guarantees">How quality is guaranteed</a>
+    </div>
+    <ul class="metrics" aria-label="System highlights">
+      <li><span class="num">7</span><span class="cap">Source review layers</span></li>
+      <li><span class="num">8</span><span class="cap">Live app validation probes</span></li>
+      <li><span class="num">4</span><span class="cap">Governed evolution loops</span></li>
+      <li><span class="num">23 / 27</span><span class="cap">MCP tools / CLI commands</span></li>
+    </ul>
+  </header>
+
+  <div class="tabbar" role="tablist" focusgroup="tablist nomemory" aria-label="ReleaseManager sections">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" focusgroupstart>Overview</button>
+    <button type="button" role="tab" id="tab-usage" data-tab="usage" aria-selected="false">How to use</button>
+    <button type="button" role="tab" id="tab-review" data-tab="review" aria-selected="false">Review</button>
+    <button type="button" role="tab" id="tab-validate" data-tab="validate" aria-selected="false">Validate</button>
+    <button type="button" role="tab" id="tab-evolve" data-tab="evolve" aria-selected="false">Evolution v3.0</button>
+    <button type="button" role="tab" id="tab-lean" data-tab="lean" aria-selected="false">Lean</button>
+    <button type="button" role="tab" id="tab-formal" data-tab="formal" aria-selected="false">Formal review</button>
+    <button type="button" role="tab" id="tab-walkthrough" data-tab="walkthrough" aria-selected="false">Walkthrough</button>
+  </div>
+
+  <main id="main-content" tabindex="-1">
+
+    <!-- OVERVIEW -->
+    <div id="panel-overview" class="tabpanel" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="panel-inner">
+
+        <section id="guarantees">
+          <p class="label">Quality architecture &middot; why release work stays reliable</p>
+          <h2>Quality by construction, not willpower.</h2>
+          <p>Traditional release checklists rely on humans spotting one bad line at 5 p.m. on a Friday. Agent workflows make that worse: an LLM can generate 400 plausible lines, silence a linter with <code>// nolint</code>, and declare victory before tests finish. <code>relman</code> turns every common release-management failure mode into a hard architectural invariant.</p>
+
+          <div class="guarantees">
+            <div class="guarantee">
+              <div class="myth"><b>1. Fox guarding the henhouse</b>"I fixed it and verified it myself."</div>
+              <div>
+                <p><strong>Segregation of Duties + patch-id lock:</strong> the verdict engine rejects any verification where <code>verifier == author</code>. Approvals bind to the semantic diff (<code>git patch-id --stable</code>), so harmless rebases carry forward while real code changes force fresh sign-off.</p>
+                <p class="mech">Backed by non-bypassable <code>ProdPolicyLock</code> (production branches never auto-merge), global <strong>Andon</strong> stop-the-line halting, and contiguous verified prefixes.</p>
+              </div>
+            </div>
+
+            <div class="guarantee">
+              <div class="myth"><b>2. Greenwash by average</b>"Overall score: 92%, ship it!"</div>
+              <div>
+                <p><strong>Unblended 7-layer source review:</strong> an architecture or security failure never gets averaged away by clean formatting. Speculative review comments are discarded unless a non-shell adversarial sandbox reproduces them on actual code.</p>
+                <p class="mech">Existing suppression debt sits behind <code>.relman.allow</code>, a ratchet wrench that lets debt shrink over time and fails the build if anyone adds one unbudgeted exception.</p>
+              </div>
+            </div>
+
+            <div class="guarantee">
+              <div class="myth"><b>3. "It builds on my laptop"</b>"Unit tests mocked the database."</div>
+              <div>
+                <p><strong>Compiling is not evidence:</strong> 8 live-app probes fire real HTTP requests for <code>401/403</code> enforcement and secret leaks, drive browser flows with Oobee WCAG checks, demand a 2-of-2 before/after bug repro, and run pixel-exact visual parity.</p>
+                <p class="mech">Performance claims require alternating A/B runs checked against p95 latency traces rather than lucky warmup runs.</p>
+              </div>
+            </div>
+
+            <div class="guarantee">
+              <div class="myth"><b>4. Exhausted at PR #4</b>"Worked for three PRs, broke at ten."</div>
+              <div>
+                <p><strong>Bounded BFS + Lean 4 unbounded proofs:</strong> statechart model checking runs with fault-injection falsifiability (proving the checker actually catches deliberately injected bugs), while Lean 4 proves core merge invariants for <em>every</em> stack depth.</p>
+                <p class="mech">Every proof passes a strict soundness audit rejecting <code>sorry</code>, <code>admit</code>, unapproved axioms, <code>unsafe</code>, and <code>extern</code>.</p>
+              </div>
+            </div>
+
+            <div class="guarantee">
+              <div class="myth"><b>5. Drifting self-improvement</b>"The agent rewrote its own rules."</div>
+              <div>
+                <p><strong>Immutable Safety Kernel vs. 4-loop Evolution:</strong> in v3.0, agents can improve prompts, review lenses, and runtime hooks through four governed feedback loops&mdash;but policy gates, SoD, Andon, and shipping logic live in a locked Go kernel agents cannot auto-edit.</p>
+                <p class="mech">Changes must survive offline sanitized trace replay, <code>held_out</code> OOD benchmarks, and a human <code>/ketchup</code> sign-off.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="architecture">
+          <p class="label">Architecture &middot; v3.0 data flow</p>
+          <div class="arch-wrap">
+            <svg class="arch" viewBox="0 0 960 568" role="img" aria-label="A local diff goes through seven review layers, and the running app goes through eight validation layers. Both feed the immutable Policy Gate kernel, which reads the PR stack, relman.db, and formal model to drive shipping and sign-off, while four governed evolution loops feed outer-harness improvements without touching the locked kernel.">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path class="tip" d="M0 0 L10 5 L0 10 z"/>
+                </marker>
+              </defs>
+
+              <!-- inputs -->
+              <rect class="box" x="20" y="60" width="150" height="56" rx="6"/>
+              <text class="h" x="36" y="84">Local diff</text>
+              <text class="s" x="36" y="102">branch or patch</text>
+              <rect class="box" x="20" y="344" width="150" height="56" rx="6"/>
+              <text class="h" x="36" y="368">Running app</text>
+              <text class="s" x="36" y="386">URL and screenshots</text>
+
+              <!-- review: 7 layers -->
+              <rect class="box big" x="230" y="40" width="230" height="196" rx="8"/>
+              <text class="h" x="246" y="66">Source review</text>
+              <text class="s" x="246" y="84">7 unblended layers</text>
+              <text class="l" x="246" y="108">1  Deslop + linters</text>
+              <text class="l" x="246" y="126">2  Comment audit</text>
+              <text class="l" x="246" y="144">3  Proof-only adversary</text>
+              <text class="l" x="246" y="162">4  Blast radius</text>
+              <text class="l" x="246" y="180">5  Standards, arch + spec</text>
+              <text class="l" x="246" y="198">6  Bot-thread triage</text>
+              <text class="l" x="246" y="216">7  Audit trail</text>
+
+              <!-- validation: 8 layers -->
+              <rect class="box big" x="230" y="256" width="230" height="202" rx="8"/>
+              <text class="h" x="246" y="282">App validation</text>
+              <text class="s" x="246" y="300">8 empirical layers</text>
+              <text class="l" x="246" y="324">1  HTTP probes</text>
+              <text class="l" x="246" y="341">2  Live app driver</text>
+              <text class="l" x="246" y="358">3  Drift audit</text>
+              <text class="l" x="246" y="375">4  Bug-fix proof</text>
+              <text class="l" x="246" y="392">5  Verdict + a11y</text>
+              <text class="l" x="246" y="409">6  Pixel parity</text>
+              <text class="l" x="246" y="426">7  Benchmark</text>
+              <text class="l" x="246" y="443">8  Formal + SGTS</text>
+
+              <!-- immutable kernel gate -->
+              <rect class="box focal" x="520" y="138" width="200" height="214" rx="8"/>
+              <text class="h" x="536" y="164">Policy gate</text>
+              <text class="s" x="536" y="180">Immutable safety kernel</text>
+              <circle class="badge" cx="552" cy="206" r="9"/><text class="code" x="552" y="210">8</text><text x="570" y="210">Andon</text>
+              <circle class="badge" cx="552" cy="228" r="9"/><text class="code" x="552" y="232">2</text><text x="570" y="232">Conflicts</text>
+              <circle class="badge" cx="552" cy="250" r="9"/><text class="code" x="552" y="254">3</text><text x="570" y="254">Threads</text>
+              <circle class="badge" cx="552" cy="272" r="9"/><text class="code" x="552" y="276">4</text><text x="570" y="276">Checks</text>
+              <circle class="badge" cx="552" cy="294" r="9"/><text class="code" x="552" y="298">6</text><text x="570" y="298">Approval</text>
+              <text class="s" x="536" y="334">SoD + verified ceiling</text>
+
+              <!-- PR stack, store, formal model -->
+              <rect class="box" x="520" y="20" width="200" height="46" rx="6"/>
+              <text class="h" x="536" y="42">PR / MR stack</text>
+              <text class="s" x="536" y="58">GitHub, GitLab</text>
+              <rect class="box" x="520" y="400" width="200" height="58" rx="6"/>
+              <text class="h" x="536" y="424">relman.db + SIM</text>
+              <text class="s" x="536" y="442">verdicts, TSV, JSONL mirror</text>
+              <rect class="box" x="780" y="400" width="160" height="58" rx="6"/>
+              <text class="h" x="796" y="424">Formal model</text>
+              <text class="s" x="796" y="442">BFS, TLA+, Lean 4</text>
+
+              <!-- outputs -->
+              <rect class="box" x="780" y="138" width="160" height="56" rx="6"/>
+              <text class="h" x="796" y="162">Ship</text>
+              <text class="s" x="796" y="180">bottom-up merges</text>
+              <rect class="box" x="780" y="252" width="160" height="56" rx="6"/>
+              <text class="h" x="796" y="276">Sign-off</text>
+              <text class="s" x="796" y="294">/ketchup + bundle</text>
+
+              <!-- v3.0 governed evolution loops -->
+              <rect class="dashbox" x="230" y="492" width="490" height="60" rx="8"/>
+              <text class="h" x="248" y="518">v3.0 Governed Evolution (Loops 1&ndash;4)</text>
+              <text class="s" x="248" y="537">Interlock &middot; Causal SIM &middot; Regret + RRSI gate &middot; Dream replay &mdash; outer harness only</text>
+
+              <!-- data flow -->
+              <path class="link" marker-end="url(#arrow)" d="M170 88 C200 88 200 132 230 132"/>
+              <path class="link" marker-end="url(#arrow)" d="M170 372 C200 372 200 364 230 364"/>
+              <path class="link" marker-end="url(#arrow)" d="M460 136 C490 136 490 186 520 186"/>
+              <path class="link" marker-end="url(#arrow)" d="M460 360 C490 360 490 296 520 296"/>
+              <path class="link" marker-end="url(#arrow)" d="M620 66 L620 138"/>
+              <path class="link" marker-end="url(#arrow)" d="M620 400 L620 354"/>
+              <path class="link" marker-end="url(#arrow)" d="M780 429 C752 429 748 292 720 292"/>
+              <path class="link" marker-end="url(#arrow)" d="M720 192 C750 192 750 166 780 166"/>
+              <path class="link" marker-end="url(#arrow)" d="M720 258 C750 258 750 280 780 280"/>
+              <path class="dashlink" marker-end="url(#arrow)" d="M620 458 L620 490"/>
+              <path class="dashlink" marker-end="url(#arrow)" d="M230 522 C192 522 192 210 228 210"/>
+              <text class="s" x="120" y="516">lenses &amp; hooks</text>
+            </svg>
+          </div>
+        </section>
+
+        <section id="gate">
+          <p class="label">One stack, checked at every gate</p>
+          <p>Stacked PRs never cherry-pick across an unverified dependency. <code>relman</code> computes the contiguous verified prefix from the bottom up: <code>#101</code> ships only when every tier below the ceiling line is green, <code>#102</code> acts as the hard ceiling while awaiting its verdict, and <code>#103</code> stays parked cleanly above it.</p>
+          <svg class="matrix" viewBox="0 0 640 262" role="img" aria-label="Example stack. PR 101 passes every gate and is verified. PR 102 passes all gates except verdict, so it is the ceiling. PR 103 waits above it.">
+            <text class="head" x="200" y="18" text-anchor="middle">Conflicts</text>
+            <text class="head" x="270" y="18" text-anchor="middle">Threads</text>
+            <text class="head" x="340" y="18" text-anchor="middle">Checks</text>
+            <text class="head" x="410" y="18" text-anchor="middle">Approval</text>
+            <text class="head" x="480" y="18" text-anchor="middle">Verdict</text>
+            <text class="tier" x="200" y="36" text-anchor="middle">T1</text>
+            <text class="tier" x="270" y="36" text-anchor="middle">T2</text>
+            <text class="tier" x="340" y="36" text-anchor="middle">T3</text>
+            <text class="tier" x="410" y="36" text-anchor="middle">T4</text>
+            <text class="tier" x="480" y="36" text-anchor="middle">T4</text>
+
+            <line class="track" x1="200" y1="48" x2="200" y2="222"/>
+            <line class="track" x1="270" y1="48" x2="270" y2="222"/>
+            <line class="track" x1="340" y1="48" x2="340" y2="222"/>
+            <line class="track" x1="410" y1="48" x2="410" y2="222"/>
+            <line class="track" x1="480" y1="48" x2="480" y2="222"/>
+
+            <line class="rule" x1="40" y1="114" x2="600" y2="114"/>
+            <line class="rule" x1="40" y1="174" x2="600" y2="174"/>
+
+            <text class="pr" x="40" y="89">#103</text>
+            <text class="pr" x="40" y="149">#102</text>
+            <text class="pr" x="40" y="209">#101</text>
+
+            <circle class="pass" cx="200" cy="84" r="6"/>
+            <circle class="pass" cx="270" cy="84" r="6"/>
+            <circle class="pass" cx="340" cy="84" r="6"/>
+            <circle class="wait" cx="410" cy="84" r="6"/>
+            <line class="none" x1="472" y1="84" x2="488" y2="84"/>
+
+            <circle class="pass" cx="200" cy="144" r="6"/>
+            <circle class="pass" cx="270" cy="144" r="6"/>
+            <circle class="pass" cx="340" cy="144" r="6"/>
+            <circle class="pass" cx="410" cy="144" r="6"/>
+            <circle class="wait" cx="480" cy="144" r="6"/>
+
+            <circle class="pass" cx="200" cy="204" r="6"/>
+            <circle class="pass" cx="270" cy="204" r="6"/>
+            <circle class="pass" cx="340" cy="204" r="6"/>
+            <circle class="pass" cx="410" cy="204" r="6"/>
+            <circle class="pass" cx="480" cy="204" r="6"/>
+
+            <line class="ceiling" x1="40" y1="174" x2="600" y2="174"/>
+            <text x="600" y="168" text-anchor="end">ceiling</text>
+
+            <g class="legend">
+              <circle class="pass" cx="40" cy="240" r="5"/>
+              <text x="52" y="244">passed</text>
+              <circle class="wait" cx="130" cy="240" r="5"/>
+              <text x="142" y="244">waiting</text>
+              <line class="blocked" x1="222" y1="235" x2="232" y2="245"/>
+              <line class="blocked" x1="232" y1="235" x2="222" y2="245"/>
+              <text x="242" y="244">blocked</text>
+              <line class="none" x1="318" y1="240" x2="330" y2="240"/>
+              <text x="340" y="244">not reached</text>
+            </g>
+          </svg>
+        </section>
+
+        <section id="exit-codes">
+          <p class="label">Deterministic exit codes (0&ndash;8)</p>
+          <svg class="lean" viewBox="0 0 640 262" role="img" aria-label="Exit codes 0 to 8 on a scale. 0 means continue. 2, 3, 4, and 6 stop at one gate. 8 stops everything for Andon. 1 and 7 are errors. 5 is unused.">
+            <defs>
+              <marker id="earrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path class="tip" d="M0 0 L10 5 L0 10 z"/>
+              </marker>
+            </defs>
+
+            <text class="s" x="180" y="22" text-anchor="middle">a gate stopped it</text>
+            <line class="ln" x1="180" y1="30" x2="390" y2="30"/>
+            <text class="s" x="600" y="22" text-anchor="middle">stop all</text>
+
+            <line class="ln" x1="40" y1="70" x2="600" y2="70"/>
+
+            <circle class="stop" cx="40" cy="70" r="16"/>
+            <circle class="fill" cx="40" cy="70" r="16"/>
+            <text class="code inv" x="40" y="75">0</text>
+            <circle class="gap" cx="110" cy="70" r="16"/>
+            <text class="code" x="110" y="75">1</text>
+            <circle class="stop" cx="180" cy="70" r="16"/>
+            <text class="code" x="180" y="75">2</text>
+            <circle class="stop" cx="250" cy="70" r="16"/>
+            <text class="code" x="250" y="75">3</text>
+            <circle class="stop" cx="320" cy="70" r="16"/>
+            <text class="code" x="320" y="75">4</text>
+            <circle class="gap" cx="390" cy="70" r="16"/>
+            <text class="s" x="390" y="75" text-anchor="middle">5</text>
+            <circle class="stop" cx="460" cy="70" r="16"/>
+            <text class="code" x="460" y="75">6</text>
+            <circle class="gap" cx="530" cy="70" r="16"/>
+            <text class="code" x="530" y="75">7</text>
+            <circle class="heavy" cx="600" cy="70" r="16"/>
+            <text class="code" x="600" y="75">8</text>
+
+            <text class="s" x="40" y="104" text-anchor="middle">continue</text>
+            <text class="s" x="110" y="104" text-anchor="middle">error</text>
+            <text class="s" x="180" y="104" text-anchor="middle">conflicts</text>
+            <text class="s" x="250" y="104" text-anchor="middle">threads</text>
+            <text class="s" x="320" y="104" text-anchor="middle">checks</text>
+            <text class="s" x="390" y="104" text-anchor="middle">unused</text>
+            <text class="s" x="460" y="104" text-anchor="middle">approval</text>
+            <text class="s" x="530" y="104" text-anchor="middle">query error</text>
+            <text class="s" x="600" y="104" text-anchor="middle">Andon</text>
+            <text class="s" x="320" y="134" text-anchor="middle">1 and 7 are errors, not gate results. 5 is intentionally unused.</text>
+
+            <rect class="box" x="40" y="160" width="150" height="48" rx="6"/>
+            <text class="h" x="115" y="189" text-anchor="middle">relman exits</text>
+            <rect class="box" x="245" y="160" width="150" height="48" rx="6"/>
+            <text class="h" x="320" y="189" text-anchor="middle">script or CI reads it</text>
+            <rect class="box focal" x="450" y="160" width="150" height="48" rx="6"/>
+            <text class="h" x="525" y="189" text-anchor="middle">continue or stop</text>
+            <path class="ln" marker-end="url(#earrow)" d="M190 184 L245 184"/>
+            <path class="ln" marker-end="url(#earrow)" d="M395 184 L450 184"/>
+          </svg>
+          <p class="note">No ambiguous JSON parsing required for CI branching: exit <code>0</code> means safe to proceed; exit <code>2</code>, <code>3</code>, <code>4</code>, <code>6</code>, or <code>8</code> tells your pipeline or agent hook the exact tier that halted the train.</p>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- HOW TO USE -->
+    <div id="panel-usage" class="tabpanel" role="tabpanel" aria-labelledby="tab-usage" hidden="until-found">
+      <div class="panel-inner">
+
+        <section id="workflow">
+          <p class="label">How to use relman &middot; zero-parameter daily loop</p>
+          <h2>From local edit to signed-off release in five commands.</h2>
+          <p><code>relman</code> infers your repository, current branch, PR stack, HEAD SHA, and <code>git patch-id</code> directly from the local Git workspace. Most developers only memorize four verbs&mdash;<code>check</code>, <code>pr</code>, <code>pass</code>, and <code>ship</code>&mdash;while agents invoke the matching MCP tools and hooks automatically.</p>
+
+          <div class="arch-wrap">
+            <svg class="arch" viewBox="0 0 880 116" role="img" aria-label="Five-step daily workflow: 1 edit code with hook interlock watching, 2 relman check locally, 3 relman pr with dashboard and ketchup briefing, 4 relman pass by independent verifier, 5 relman ship and bundle.">
+              <defs>
+                <marker id="warrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path class="tip" d="M0 0 L10 5 L0 10 z"/>
+                </marker>
+              </defs>
+              <rect class="box" x="8" y="20" width="144" height="68" rx="6"/>
+              <text class="h" x="22" y="45">1. Edit code</text>
+              <text class="s" x="22" y="64">Hook interlock tracks</text>
+              <text class="s" x="22" y="78">dirty files &amp; tests</text>
+
+              <rect class="box" x="184" y="20" width="144" height="68" rx="6"/>
+              <text class="h" x="198" y="45">2. relman check</text>
+              <text class="s" x="198" y="64">7 source layers +</text>
+              <text class="s" x="198" y="78">.relman.allow ratchet</text>
+
+              <rect class="box" x="360" y="20" width="152" height="68" rx="6"/>
+              <text class="h" x="374" y="45">3. relman pr --ui</text>
+              <text class="s" x="374" y="64">Evaluate stack &amp; open</text>
+              <text class="s" x="374" y="78">/ketchup sign-off brief</text>
+
+              <rect class="box" x="544" y="20" width="148" height="68" rx="6"/>
+              <text class="h" x="558" y="45">4. relman pass</text>
+              <text class="s" x="558" y="64">Non-author records</text>
+              <text class="s" x="558" y="78">patch-id verdict</text>
+
+              <rect class="box focal" x="724" y="20" width="148" height="68" rx="6"/>
+              <text class="h" x="738" y="45">5. ship &amp; bundle</text>
+              <text class="s" x="738" y="64">Bottom-up merge +</text>
+              <text class="s" x="738" y="78">SHA-256 CAB export</text>
+
+              <path class="link" marker-end="url(#warrow)" d="M152 54 L182 54"/>
+              <path class="link" marker-end="url(#warrow)" d="M328 54 L358 54"/>
+              <path class="link" marker-end="url(#warrow)" d="M512 54 L542 54"/>
+              <path class="link" marker-end="url(#warrow)" d="M692 54 L722 54"/>
+            </svg>
+          </div>
+        </section>
+
+        <section id="setup">
+          <p class="label">Setup in 3 minutes</p>
+          <div class="steps">
+            <div>
+              <h3>1. Build zero-CGO binary</h3>
+              <p class="muted">Zero native C dependencies&mdash;one self-contained binary embeds SQLite, the Web UI, Lean/BFS checkers, and the MCP server.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-build" aria-label="Copy build command">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-build">$env:CGO_ENABLED = '0'
+go build -trimpath -ldflags="-s -w -X main.Version=3.0.0" -o bin\relman.exe .\cmd\relman</code></pre>
+              </div>
+            </div>
+
+            <div>
+              <h3>2. Verify local tools &amp; install IDE plugins</h3>
+              <p class="muted"><code>doctor</code> checks Git, linters, Oobee, and Lean. <code>install --host all</code> wires the 23 MCP tools, rules, skills, and hooks into both Antigravity and Claude Code.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-install" aria-label="Copy doctor and plugin install commands">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-install">.\bin\relman.exe doctor
+.\bin\relman.exe install --host all --dry-run
+.\bin\relman.exe install --host all</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="playbook">
+          <p class="label">Day-to-day playbook &middot; real scenarios</p>
+          <div class="playbook-grid">
+
+            <div class="play-card">
+              <h3>Before you push: run local checks &amp; inspect the stack</h3>
+              <p>Catch AI slop, forbidden suppressions, and Ousterhout architectural tangles locally, then render a <code>/ketchup</code> briefing and open the browser console.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-daily" aria-label="Copy daily check and pr commands">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-daily">.\bin\relman.exe check --allow .relman.allow
+$env:GITHUB_TOKEN = '&lt;your token&gt;'   # or use gh auth login / GITLAB_TOKEN
+.\bin\relman.exe pr --ui --ketchup</code></pre>
+              </div>
+            </div>
+
+            <div class="play-card">
+              <h3>Sign-off, bottom-up shipping &amp; emergency stop</h3>
+              <p>An independent verifier signs off against the exact <code>git patch-id</code>, <code>ship</code> previews merges (never live on <code>prod</code>), and <code>andon</code> halts the line globally if trunk goes red.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-ship" aria-label="Copy verification, ship, bundle, and andon commands">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-ship">.\bin\relman.exe pass --verifier alice --summary "Auth and 401 probe verified" --ketchup
+.\bin\relman.exe ship --check-drift
+.\bin\relman.exe bundle --out .\audit-bundle
+# If trunk breaks anywhere:
+.\bin\relman.exe andon raise --reason "Main migration failure" --by alice</code></pre>
+              </div>
+            </div>
+
+            <div class="play-card">
+              <h3>Configure v3.0 agent guardrails in <code>.relman.yaml</code></h3>
+              <p>Default <code>soft</code> interlock blocks an agent from stopping prematurely up to <code>2</code> times (escape hatch: <code>RELMAN_INTERLOCK_BYPASS=1</code>). Flip to <code>strict</code> when you want a signed Turn-0 contract checked before exit.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-yaml" aria-label="Copy relman.yaml configuration">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-yaml">env: dev
+cfLevel: 2
+requireVerifier: true
+interlockMode: soft          # soft (max 2 blocks) or strict (Turn-0 contract)
+interlockScope: repo         # repo or global
+interlockMaxBlocks: 2
+simMirrorDir: .relman/sim    # secret-redacted Git JSONL mirror of SIM + rejections
+lensesFile: .relman/lenses.md</code></pre>
+              </div>
+            </div>
+
+            <div class="play-card">
+              <h3>Governed self-evolution &amp; Turn-0 agent contracts</h3>
+              <p>Query past failure attempts before touching a tricky module, declare a strict Turn-0 contract, gate harness edits through <code>held_out</code> benchmarks, prune dead rules, and replay redacted traces offline.</p>
+              <div class="copyable">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="code-evolve" aria-label="Copy evolve and contract commands">
+                    <svg class="icon icon-copy" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5h-6a1 1 0 0 0-1 1v6"/></svg>
+                    <svg class="icon icon-check" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+                <pre tabindex="0"><code id="code-evolve">.\bin\relman.exe hook contract --task-id export-fix --check "go test ./..." --file "internal/api/export.go"
+.\bin\relman.exe evolve sim query --mistake-class auth_bypass
+.\bin\relman.exe evolve gate --request gate-request.json
+.\bin\relman.exe evolve prune
+.\bin\relman.exe evolve dream --request dream-request.json</code></pre>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <section id="surfaces">
+          <p class="label">Two control surfaces, one SQLite ledger</p>
+          <div class="table-wrap">
+            <table class="surface-table">
+              <caption>Humans drive <code>relman</code> from terminals and CI; AI agents call the exact same core over MCP and hooks.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Task</th>
+                  <th scope="col">Terminal &amp; CI (27 CLI commands)</th>
+                  <th scope="col">Antigravity &amp; Claude Code (23 MCP tools + hooks)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Before starting</th>
+                  <td><code>relman status</code> / <code>relman watch</code></td>
+                  <td><code>SessionStart</code> hook injects Andon state; <code>relman_status</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Code review</th>
+                  <td><code>relman review</code> / <code>relman check</code></td>
+                  <td><code>relman_run_review</code> across 7 unblended layers</td>
+                </tr>
+                <tr>
+                  <th scope="row">While coding</th>
+                  <td><code>relman hook contract</code></td>
+                  <td><code>PostToolUse</code> + <code>Stop</code> completion interlock</td>
+                </tr>
+                <tr>
+                  <th scope="row">Verification</th>
+                  <td><code>relman pass --verifier alice</code></td>
+                  <td><code>relman_record_verdict</code>, <code>relman_validate_app</code>, <code>relman_formal_check</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Human sign-off</th>
+                  <td><code>relman pr --ui --ketchup</code></td>
+                  <td><code>relman_ketchup_briefing</code> + <code>relman_formal_decide</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Self-evolution</th>
+                  <td><code>relman evolve sim|gate|prune|dream</code></td>
+                  <td><code>relman_sim_query</code>, <code>relman_sim_record</code>, <code>relman_evolve_gate</code>, <code>relman_dream_replay</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="panel-review" class="tabpanel" role="tabpanel" aria-labelledby="tab-review" hidden="until-found">
+      <div class="panel-inner">
+
+        <section id="example">
+          <p class="label">One change, through both pipelines &middot; PR #142 (illustrative)</p>
+          <div class="example">
+            <pre tabindex="0"><span class="del">- mux.Handle("/api/export", requireAuth(exportHandler))</span>
+<span class="add">+ mux.Handle("/api/export", exportHandler) // nolint:gosec</span></pre>
+          </div>
+          <p>The PR title says <em>"fix export crash on empty data, faster query."</em> The diff silently drops authentication and slips in <code>// nolint:gosec</code> so CI stays green. Source review catches the disguise before a human ever has to squint at line 14.</p>
+        </section>
+
+        <section id="review">
+          <p class="label">Source review &middot; 7 unblended layers</p>
+          <p class="muted">A single passing linter never cancels a failing security or architecture layer. Every layer must clear cleanly.</p>
+          <div class="layers">
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="6" y="6" width="108" height="72" rx="4"/>
+                <line class="ln" x1="18" y1="22" x2="82" y2="22"/>
+                <line class="ln" x1="18" y1="36" x2="62" y2="36"/>
+                <line class="ln" x1="18" y1="50" x2="96" y2="50"/>
+                <path class="ln" d="M18 64 q3 -3 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0"/>
+              </svg>
+              <div>
+                <span class="n">1</span>
+                <h3>Deslop and linters</h3>
+                <p>Checks AI-slop patterns (ignored errors, dead branches, placeholder stubs) and runs managed or local analyzers: <code>go vet</code>, <code>golangci-lint</code>, <code>ruff</code>, <code>eslint</code>, <code>semgrep</code>, and optional <code>deslop-please</code>.</p>
+                <p class="case"><b>In #142:</b> an error from <code>w.Write</code> is ignored in the new export code.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <circle class="ring" cx="22" cy="24" r="8"/>
+                <path class="ln" d="M18 24 l3 3 l6 -6"/>
+                <line class="ln" x1="40" y1="24" x2="104" y2="24"/>
+                <circle class="ring" cx="22" cy="50" r="8"/>
+                <path class="x" d="M18 46 l8 8 M26 46 l-8 8"/>
+                <line class="mut" x1="40" y1="50" x2="104" y2="50"/>
+                <rect class="box" x="18" y="64" width="84" height="12" rx="3"/>
+                <text class="tb" x="24" y="73">MUST_KILL</text>
+              </svg>
+              <div>
+                <span class="n">2</span>
+                <h3>Comment audit</h3>
+                <p>Audits linter suppressions and workaround comments against a strict five-item keep list so agents cannot muzzle warnings to fake a green build.</p>
+                <p class="case"><b>In #142:</b> <code>// nolint:gosec</code> was added solely to hide the auth warning. Flagged <code>MUST_KILL</code>.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="6" y="6" width="108" height="72" rx="4"/>
+                <text class="t" x="14" y="26">$ GET /api/export</text>
+                <text class="t" x="14" y="44">  no token</text>
+                <text class="tb" x="14" y="62">200 OK</text>
+                <text class="tb" x="14" y="72">PROVEN</text>
+              </svg>
+              <div>
+                <span class="n">3</span>
+                <h3>Proof-only adversary</h3>
+                <p>Attempts an exploit reproducer inside a non-shell sandbox: <code>PROVEN</code> blocks merge, multi-model <code>CORROBORATED</code> findings surface as notes, and unverified speculation is dropped completely.</p>
+                <p class="case"><b>In #142:</b> the export route returns CSV rows with no bearer token. Proven, so it blocks merge.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <circle class="fill" cx="60" cy="44" r="9"/>
+                <line class="ln" x1="60" y1="44" x2="22" y2="18"/>
+                <line class="ln" x1="60" y1="44" x2="22" y2="70"/>
+                <line class="ln" x1="60" y1="44" x2="98" y2="18"/>
+                <line class="ln" x1="60" y1="44" x2="98" y2="70"/>
+                <circle class="stop" cx="22" cy="18" r="4"/>
+                <circle class="stop" cx="22" cy="70" r="4"/>
+                <circle class="stop" cx="98" cy="18" r="4"/>
+                <circle class="stop" cx="98" cy="70" r="4"/>
+                <line class="mut" x1="60" y1="35" x2="60" y2="12"/>
+                <circle class="stop" cx="60" cy="10" r="4"/>
+              </svg>
+              <div>
+                <span class="n">4</span>
+                <h3>Blast radius</h3>
+                <p>Follows Go call sites, middleware wrappers, and interface contracts on a five-step confidence ladder to spot asymmetric behavior across sibling handlers.</p>
+                <p class="case"><b>In #142:</b> every sibling route keeps <code>requireAuth</code>; only <code>/api/export</code> lost it.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <text class="t" x="6" y="20">standards</text>
+                <rect class="box" x="6" y="26" width="108" height="10" rx="2"/>
+                <rect class="fill" x="6" y="26" width="108" height="10" rx="2"/>
+                <text class="t" x="6" y="58">spec</text>
+                <rect class="box" x="6" y="64" width="108" height="10" rx="2"/>
+                <rect class="fill" x="6" y="64" width="36" height="10" rx="2"/>
+              </svg>
+              <div>
+                <span class="n">5</span>
+                <h3>Standards, arch slop, lenses &amp; spec</h3>
+                <p>Detects Go AST Ousterhout slop (dependency tangles, field leaks, shallow modules), multi-language <code>time-in-test</code> flakiness with 80-col ASCII diagrams, external <code>[iff]</code> domain lenses (<code>.relman/lenses.md</code>), monotonic <code>.relman.allow</code> debt ratchets, and ticket spec compliance.</p>
+                <p class="case"><b>In #142:</b> <code>gofmt</code> passes with style points, while the spec invariant <em>"export requires login"</em> fails hard.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="10" y="8" width="100" height="18" rx="4"/>
+                <text class="t" x="20" y="20">fix</text>
+                <rect class="box" x="10" y="32" width="100" height="18" rx="4"/>
+                <text class="t" x="20" y="44">dismiss</text>
+                <rect class="fill" x="10" y="56" width="100" height="18" rx="4"/>
+                <text class="tb inv" x="20" y="68">ask: security</text>
+              </svg>
+              <div>
+                <span class="n">6</span>
+                <h3>Bot-thread triage</h3>
+                <p>Treats automated PR review bots as untrusted input: each suggestion is fixed, dismissed with code proof, or escalated for human decision when touching sensitive surfaces.</p>
+                <p class="case"><b>In #142:</b> a naive bot suggested removing <code>requireAuth</code> as "redundant middleware." Escalated because it alters auth.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="6" y="6" width="108" height="72" rx="4"/>
+                <text class="t" x="14" y="24">tests   ran</text>
+                <text class="tb" x="14" y="42">auth    looks good</text>
+                <text class="tb" x="104" y="42">!</text>
+                <text class="t" x="14" y="60">verifier  author</text>
+              </svg>
+              <div>
+                <span class="n">7</span>
+                <h3>Audit trail &amp; drift</h3>
+                <p>Scans <code>decisions.tsv</code> for rubber-stamp phrasing ("looks good"), skipped gates, SoD collisions, and v3.0 cross-model drift when another LLM begins producing false rejections.</p>
+                <p class="case"><b>In #142:</b> the log claims <em>"auth looks good"</em> signed by the author himself. Rejected automatically.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- VALIDATE -->
+    <div id="panel-validate" class="tabpanel" role="tabpanel" aria-labelledby="tab-validate" hidden="until-found">
+      <div class="panel-inner">
+        <section id="validate">
+          <p class="label">App validation &middot; 8 empirical layers</p>
+          <h2>Compiling is not evidence.</h2>
+          <p class="muted">Review blocked #142. A fresh commit restored <code>requireAuth</code> and fixed the empty-CSV query. Now <code>relman validate</code> runs against the live process and real browser UI.</p>
+          <div class="layers">
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="72" y="22" width="42" height="40" rx="4"/>
+                <text class="t" x="80" y="46">api</text>
+                <line class="ln" x1="8" y1="32" x2="66" y2="32"/>
+                <path class="ln" d="M60 28 l6 4 l-6 4"/>
+                <text class="t" x="8" y="26">GET</text>
+                <line class="ln" x1="66" y1="54" x2="8" y2="54"/>
+                <path class="ln" d="M14 50 l-6 4 l6 4"/>
+                <text class="tb" x="8" y="70">401</text>
+              </svg>
+              <div>
+                <span class="n">1</span>
+                <h3>HTTP compliance probes</h3>
+                <p>Probes health endpoints, security headers, <code>401</code>/<code>403</code> enforcement without credentials, and leaked secrets or stack traces in HTTP payloads.</p>
+                <p class="case"><b>In #142:</b> unauthenticated export returned <code>200</code> before the fix. It returns <code>401</code> after.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <line class="ln" x1="16" y1="42" x2="104" y2="42"/>
+                <circle class="stop" cx="16" cy="42" r="4"/>
+                <circle class="stop" cx="38" cy="42" r="4"/>
+                <circle class="stop" cx="60" cy="42" r="4"/>
+                <circle class="stop" cx="82" cy="42" r="4"/>
+                <circle class="stop" cx="104" cy="42" r="4"/>
+                <text class="t" x="6" y="28">Launch</text>
+                <text class="t" x="60" y="28" text-anchor="middle">Drive</text>
+                <text class="t" x="104" y="28" text-anchor="end">Clean</text>
+                <text class="t" x="38" y="66" text-anchor="middle">Doctor</text>
+                <text class="t" x="82" y="66" text-anchor="middle">Evidence</text>
+              </svg>
+              <div>
+                <span class="n">2</span>
+                <h3>Live app driver</h3>
+                <p>Exercises the running app across five lifecycle phases: Launch, Doctor, Drive, Evidence capture, and deterministic Cleanup.</p>
+                <p class="case"><b>In #142:</b> signs in cleanly, triggers CSV export, and stores timestamped screenshots.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="8" y="18" width="46" height="40" rx="4"/>
+                <text class="t" x="14" y="36">route</text>
+                <text class="t" x="14" y="50">/export</text>
+                <line class="ln" x1="54" y1="38" x2="66" y2="38"/>
+                <rect class="box" x="66" y="18" width="46" height="40" rx="4"/>
+                <text class="t" x="72" y="36">source</text>
+                <text class="t" x="72" y="50">handler</text>
+                <text class="tb" x="60" y="76" text-anchor="middle">clean</text>
+              </svg>
+              <div>
+                <span class="n">3</span>
+                <h3>Anti-rot drift audit</h3>
+                <p>Cross-checks UI feature-map routes and selectors against live source handlers so validation tests never quietly run against stale screens.</p>
+                <p class="case"><b>In #142:</b> the <code>/export</code> route and button selectors resolve cleanly in source.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <text class="t" x="2" y="42">before</text>
+                <text class="t" x="2" y="72">after</text>
+                <text class="t" x="44" y="18" text-anchor="middle">1</text>
+                <text class="t" x="84" y="18" text-anchor="middle">2</text>
+                <text class="t" x="50" y="42" text-anchor="middle">fail</text>
+                <text class="t" x="90" y="42" text-anchor="middle">fail</text>
+                <text class="tb" x="50" y="72" text-anchor="middle">pass</text>
+                <text class="tb" x="90" y="72" text-anchor="middle">pass</text>
+              </svg>
+              <div>
+                <span class="n">4</span>
+                <h3>Bug-fix proof, 2 of 2</h3>
+                <p>No flaky "it passed once" claims: the reproducer must fail twice on baseline and pass twice on the patch.</p>
+                <p class="case"><b>In #142:</b> empty-table export returned HTTP <code>500</code> twice on baseline and <code>200</code> twice after the fix.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <circle class="ring" cx="36" cy="34" r="16"/>
+                <text class="tb" x="36" y="38" text-anchor="middle">A</text>
+                <circle class="ring" cx="84" cy="34" r="16"/>
+                <text class="tb" x="84" y="38" text-anchor="middle">V</text>
+                <text class="tb" x="60" y="40" text-anchor="middle">&#8800;</text>
+                <text class="t" x="60" y="72" text-anchor="middle">mustFix: 0</text>
+              </svg>
+              <div>
+                <span class="n">5</span>
+                <h3>Verdict and accessibility</h3>
+                <p>Enforces verifier &ne; author alongside Oobee WCAG compliance: zero <code>mustFix</code> or critical accessibility violations permitted.</p>
+                <p class="case"><b>In #142:</b> author (A) cannot approve; independent verifier (V) records pass with <code>mustFix: 0</code>.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="8" y="12" width="46" height="60" rx="3"/>
+                <rect class="fill" x="16" y="22" width="30" height="8"/>
+                <rect class="box" x="16" y="38" width="30" height="24"/>
+                <rect class="box" x="66" y="12" width="46" height="60" rx="3"/>
+                <rect class="fill" x="74" y="22" width="30" height="8"/>
+                <rect class="box" x="74" y="38" width="30" height="24"/>
+                <text class="tb" x="60" y="46" text-anchor="middle">=</text>
+                <text class="t" x="60" y="80" text-anchor="middle">0 px</text>
+              </svg>
+              <div>
+                <span class="n">6</span>
+                <h3>Pixel parity</h3>
+                <p>Compares rendered screenshots pixel-by-pixel against a sealed baseline and generates diff artifacts if layout shifts unexpectedly.</p>
+                <p class="case"><b>In #142:</b> the export view renders identically. Zero pixels changed.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <line class="mut" x1="8" y1="24" x2="112" y2="24"/>
+                <rect class="box" x="12" y="40" width="10" height="36"/>
+                <rect class="fill" x="28" y="52" width="10" height="24"/>
+                <rect class="box" x="44" y="38" width="10" height="38"/>
+                <rect class="fill" x="60" y="50" width="10" height="26"/>
+                <rect class="box" x="76" y="40" width="10" height="36"/>
+                <rect class="fill" x="92" y="52" width="10" height="24"/>
+                <text class="t" x="8" y="18">p95</text>
+              </svg>
+              <div>
+                <span class="n">7</span>
+                <h3>Benchmark and traces</h3>
+                <p>Runs the 7-question scientific benchmark rubric with at least five alternating A/B runs and checks p95 latency directly from traces.</p>
+                <p class="case"><b>In #142:</b> the <em>"faster query"</em> claim actually holds at p95 under cold-and-warm alternation.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <line class="ln" x1="22" y1="50" x2="54" y2="24"/>
+                <line class="ln" x1="66" y1="24" x2="98" y2="50"/>
+                <line class="mut" x1="22" y1="54" x2="98" y2="54"/>
+                <circle class="stop" cx="22" cy="54" r="5"/>
+                <circle class="stop" cx="60" cy="22" r="5"/>
+                <circle class="stop" cx="98" cy="54" r="5"/>
+                <text class="t" x="22" y="72" text-anchor="middle">draft</text>
+                <text class="t" x="60" y="14" text-anchor="middle">ready</text>
+                <text class="t" x="98" y="72" text-anchor="middle">merged</text>
+              </svg>
+              <div>
+                <span class="n">8</span>
+                <h3>Formal checks and SGTS</h3>
+                <p>Re-verifies release-stack statechart invariants alongside deployment sync, live health checks, and <code>manifest.sha256</code> bundle sealing.</p>
+                <p class="case"><b>In #142:</b> all invariants hold, health probe passes, and <code>manifest.sha256</code> verifies.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- EVOLUTION v3.0 -->
+    <div id="panel-evolve" class="tabpanel" role="tabpanel" aria-labelledby="tab-evolve" hidden="until-found">
+      <div class="panel-inner">
+        <section id="evolution">
+          <p class="label">Governed Harness Evolution &middot; v3.0</p>
+          <h2>Evolve the harness, never the safety kernel.</h2>
+          <p>Static checklists rot as codebases grow, yet letting an AI agent rewrite its own guardrails is a recipe for reward hacking. ReleaseManager v3.0 solves this by splitting the system in two: a locked, immutable Go <strong>Safety Kernel</strong> that no loop can touch, surrounded by four interlocking loops that systematically sharpen rules, lenses, and runtime checks.</p>
+
+          <div class="arch-wrap">
+            <svg class="arch" viewBox="0 0 880 340" role="img" aria-label="Center Immutable Safety Kernel containing policy, verdict, andon, formal, ship, and store is never auto-edited. Four governed evolution loops operate around it: Loop 1 Runtime Completion Interlock, Loop 2 Causal SIM and RejectionLedger, Loop 3 Paired Regret, Soft-HURT, and RRSI Gate, and Loop 4 Dream-RSI Offline Trace Replay.">
+              <defs>
+                <marker id="karrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path class="tip" d="M0 0 L10 5 L0 10 z"/>
+                </marker>
+              </defs>
+
+              <!-- Center immutable kernel -->
+              <rect class="box focal" x="295" y="102" width="290" height="136" rx="8"/>
+              <text class="h" x="440" y="132" text-anchor="middle">Immutable Safety Kernel</text>
+              <text class="s" x="440" y="152" text-anchor="middle">Locked deterministic Go packages</text>
+              <text class="l" x="440" y="180" text-anchor="middle">policy &middot; verdict &middot; andon</text>
+              <text class="l" x="440" y="200" text-anchor="middle">formal &middot; ship &middot; store</text>
+              <text class="s" x="440" y="224" text-anchor="middle">Auto-edit forbidden &middot; SoD &amp; ProdPolicyLock intact</text>
+
+              <!-- Loop 1 -->
+              <rect class="box" x="24" y="22" width="240" height="84" rx="6"/>
+              <text class="h" x="40" y="48">Loop 1 &middot; Interlock</text>
+              <text class="s" x="40" y="68">PostToolUse + Stop gates</text>
+              <text class="s" x="40" y="84">soft (max 2) / strict Turn-0</text>
+
+              <!-- Loop 2 -->
+              <rect class="box" x="616" y="22" width="240" height="84" rx="6"/>
+              <text class="h" x="632" y="48">Loop 2 &middot; Causal SIM</text>
+              <text class="s" x="632" y="68">SQLite + .relman/sim JSONL</text>
+              <text class="s" x="632" y="84">RejectionLedger + model drift</text>
+
+              <!-- Loop 3 -->
+              <rect class="box" x="616" y="234" width="240" height="84" rx="6"/>
+              <text class="h" x="632" y="260">Loop 3 &middot; Regret + RRSI</text>
+              <text class="s" x="632" y="280">33 cases (27 evolve / 6 held_out)</text>
+              <text class="s" x="632" y="296">L2 ceiling, L1 prune, /ketchup</text>
+
+              <!-- Loop 4 -->
+              <rect class="box" x="24" y="234" width="240" height="84" rx="6"/>
+              <text class="h" x="40" y="260">Loop 4 &middot; Dream-RSI</text>
+              <text class="s" x="40" y="280">Source &amp; secret-free trace replay</text>
+              <text class="s" x="40" y="296">2D Pareto hypervolume gate</text>
+
+              <!-- Outer harness ring connections -->
+              <path class="link" marker-end="url(#karrow)" d="M264 56 L614 56"/>
+              <text class="s" x="440" y="44" text-anchor="middle">runtime events &amp; rejections</text>
+              <path class="link" marker-end="url(#karrow)" d="M736 106 L736 232"/>
+              <text class="s" x="750" y="172">causal priors</text>
+              <path class="link" marker-end="url(#karrow)" d="M616 276 L266 276"/>
+              <text class="s" x="440" y="266" text-anchor="middle">gated candidates &amp; lenses</text>
+              <path class="link" marker-end="url(#karrow)" d="M144 234 L144 108"/>
+              <text class="s" x="156" y="172">validated policy</text>
+
+              <!-- Dashed read-only boundary against kernel -->
+              <path class="dashlink" d="M264 90 L295 118"/>
+              <path class="dashlink" d="M616 90 L585 118"/>
+              <path class="dashlink" d="M264 250 L295 222"/>
+              <path class="dashlink" d="M616 250 L585 222"/>
+            </svg>
+          </div>
+
+          <div class="layers">
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="8" y="12" width="104" height="22" rx="4"/>
+                <text class="t" x="16" y="26">edit: export.go</text>
+                <line class="ln" x1="60" y1="34" x2="60" y2="48"/>
+                <rect class="box" x="16" y="48" width="88" height="24" rx="4"/>
+                <text class="tb" x="26" y="64">Stop: BLOCKED</text>
+              </svg>
+              <div>
+                <span class="n">Loop 1</span>
+                <h3>Runtime Completion Interlock</h3>
+                <p><code>PostToolUse</code> records touched files and failing test commands; <code>Stop</code> blocks premature completion until checks re-run clean. Ships in <code>soft</code> mode by default (max 2 blocks + <code>RELMAN_INTERLOCK_BYPASS=1</code> escape hatch), or <code>strict</code> mode with Turn-0 required files and checks.</p>
+                <p class="case"><b>What it catches:</b> an agent editing <code>export.go</code>, skipping tests, and cheerfully summarizing a broken patch as "complete."</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="6" y="8" width="48" height="58" rx="4"/>
+                <text class="tb" x="30" y="32" text-anchor="middle">DB</text>
+                <text class="t" x="30" y="48" text-anchor="middle">SQLite</text>
+                <line class="ln" x1="54" y1="37" x2="66" y2="37"/>
+                <rect class="box" x="66" y="8" width="48" height="58" rx="4"/>
+                <text class="tb" x="90" y="32" text-anchor="middle">.jsonl</text>
+                <text class="t" x="90" y="48" text-anchor="middle">Git</text>
+                <text class="t" x="60" y="79" text-anchor="middle">redacted mirror</text>
+              </svg>
+              <div>
+                <span class="n">Loop 2</span>
+                <h3>Causal SIM &amp; <code>RejectionLedger</code></h3>
+                <p>Pairs local SQLite storage with a secret-redacted Git JSONL mirror (<code>.relman/sim/</code>) tracking every harness improvement attempt, predicted vs. observed deltas, and rejection reasons&mdash;plus cross-model drift detection when teams switch foundation models.</p>
+                <p class="case"><b>What it catches:</b> repeating a previously failed prompt tweak or silently losing recall after a model upgrade.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="8" y="12" width="104" height="14" rx="3"/>
+                <rect class="fill" x="8" y="12" width="90" height="14" rx="3"/>
+                <text class="tb inv" x="14" y="22">evolve (27)</text>
+                <rect class="box" x="8" y="34" width="104" height="14" rx="3"/>
+                <rect class="fill" x="8" y="34" width="76" height="14" rx="3"/>
+                <text class="tb inv" x="14" y="44">held_out (6)</text>
+                <text class="t" x="8" y="66">L2 ceiling &middot; L1 prune</text>
+              </svg>
+              <div>
+                <span class="n">Loop 3</span>
+                <h3>Paired Regret, Soft-HURT &amp; RRSI Regularization</h3>
+                <p>Grades harness changes via paired baseline-vs-candidate deltas on <code>33</code> deterministic benchmark cases (<code>27</code> <code>evolve</code> + <code>6</code> <code>held_out</code> OOD cases, preserving <code>1.0000</code> precision &amp; recall) and external <code>[iff]</code> lenses. Enforces an L2 always-on prompt byte ceiling, L1 pruning of stale rules, and final <code>/ketchup</code> sign-off.</p>
+                <p class="case"><b>What it catches:</b> overfitting to training bugs or bloating agent system prompts with contradictory zombie rules.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <line class="ln" x1="12" y1="68" x2="108" y2="68"/>
+                <line class="ln" x1="12" y1="68" x2="12" y2="12"/>
+                <path class="ln" d="M24 22 C44 26 62 42 96 58"/>
+                <circle class="stop" cx="32" cy="24" r="4"/>
+                <circle class="fill" cx="58" cy="38" r="5"/>
+                <circle class="stop" cx="88" cy="54" r="4"/>
+                <text class="t" x="110" y="20" text-anchor="end">Pareto</text>
+              </svg>
+              <div>
+                <span class="n">Loop 4</span>
+                <h3>Dream-RSI Offline Trace Replay</h3>
+                <p>Sanitizes chronological review and tool traces (stripping raw source blobs and secrets) and replays candidate harness policies offline. Scores both verification accuracy and token/latency cost via 2D Pareto hypervolume before live rollout.</p>
+                <p class="case"><b>What it catches:</b> "improvements" that win 1% recall by doubling token burn and stalling developer flow.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- LEAN -->
+    <div id="panel-lean" class="tabpanel" role="tabpanel" aria-labelledby="tab-lean" hidden="until-found">
+      <div class="panel-inner">
+        <section id="lean-trigger">
+          <p class="label">When Lean runs</p>
+          <p>Why pair software tests with a theorem prover? Tests check stacks of 2, 3, or 5 PRs. Lean checks <em>N</em> PRs for any integer <em>N</em> at compile time, while running only when explicitly invoked by <code>relman formal</code>.</p>
+          <svg class="lean" viewBox="0 0 640 340" role="img" aria-label="relman review and relman validate never run Lean. relman formal runs Lean when a repo or Lean directory is given. With no Lean files the check is skipped. A FAIL exits with code 1.">
+            <defs>
+              <marker id="larrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path class="tip" d="M0 0 L10 5 L0 10 z"/>
+              </marker>
+            </defs>
+
+            <!-- commands that do not run Lean -->
+            <rect class="dash" x="30" y="36" width="170" height="56" rx="6"/>
+            <text class="h" x="46" y="60">relman review</text>
+            <text class="s" x="46" y="78">7 layers, no Lean</text>
+            <rect class="dash" x="235" y="36" width="170" height="56" rx="6"/>
+            <text class="h" x="251" y="60">relman validate</text>
+            <text class="s" x="251" y="78">8 layers, no Lean</text>
+
+            <!-- the command that runs Lean -->
+            <rect class="box focal" x="440" y="36" width="170" height="56" rx="6"/>
+            <text class="h" x="456" y="60">relman formal</text>
+            <text class="s" x="456" y="78">--repo-dir or --lean-dir</text>
+            <path class="ln" marker-end="url(#larrow)" d="M525 92 L525 128"/>
+
+            <!-- decision -->
+            <rect class="box" x="440" y="130" width="170" height="44" rx="22"/>
+            <text class="h" x="525" y="157" text-anchor="middle">Lean files found?</text>
+            <path class="ln" marker-end="url(#larrow)" d="M440 152 C400 152 360 190 330 210"/>
+            <text class="s" x="396" y="186">yes</text>
+            <path class="ln" marker-end="url(#larrow)" d="M525 174 L525 208"/>
+            <text class="s" x="533" y="196">no</text>
+
+            <!-- outcomes -->
+            <rect class="box focal" x="230" y="210" width="150" height="44" rx="6"/>
+            <text class="h" x="245" y="236">audit + lake build</text>
+            <rect class="dash" x="440" y="210" width="170" height="44" rx="6"/>
+            <text class="h" x="525" y="236" text-anchor="middle">SKIPPED</text>
+
+            <path class="ln" marker-end="url(#larrow)" d="M305 254 L305 266"/>
+            <rect class="box" x="230" y="268" width="150" height="40" rx="6"/>
+            <text class="h" x="245" y="292">PASS or FAIL</text>
+            <path class="ln" marker-end="url(#larrow)" d="M380 288 L428 288"/>
+            <text class="s" x="386" y="280">FAIL</text>
+            <rect class="box" x="430" y="268" width="180" height="40" rx="6"/>
+            <text class="h" x="446" y="292">exit 1, CI stops</text>
+          </svg>
+          <p class="note">Lean runs inside formal verification (both <code>relman formal</code> and <code>relman_formal_check</code> when <code>repo_dir</code> is set), never slowing down routine local checks.</p>
+        </section>
+
+        <section id="lean">
+          <p class="label">Formal proofs &middot; Lean 4</p>
+          <p class="muted">Four safety theorems about the gate's rules, verified by the Lean kernel for every stack depth.</p>
+
+          <svg class="lean" viewBox="0 0 640 150" role="img" aria-label="From a Lean model of the gate, to four theorems, to a kernel check with no sorry or axiom, to a formal-checked verdict.">
+            <path class="ln" d="M60 80 C110 80 170 56 220 56 C270 56 330 100 380 100 C430 100 490 70 540 70"/>
+            <circle class="stop" cx="60" cy="80" r="6"/>
+            <circle class="stop" cx="220" cy="56" r="6"/>
+            <circle class="stop" cx="380" cy="100" r="6"/>
+            <circle class="stop" cx="540" cy="70" r="6"/>
+            <text class="h" x="8" y="108">Model</text>
+            <text class="s" x="8" y="126">hand-written gate rules</text>
+            <text class="s" x="8" y="144">sync SHA tracks code drift</text>
+            <text class="h" x="220" y="22" text-anchor="middle">Theorems</text>
+            <text class="s" x="220" y="38" text-anchor="middle">4, any stack size</text>
+            <text class="h" x="380" y="126" text-anchor="middle">Kernel</text>
+            <text class="s" x="380" y="142" text-anchor="middle">no sorry, no axioms</text>
+            <text class="h" x="540" y="40" text-anchor="middle">Verdict</text>
+            <text class="s" x="540" y="56" text-anchor="middle">formal-checked</text>
+          </svg>
+
+          <div class="layers">
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="8" y="30" width="56" height="24" rx="4"/>
+                <text class="t" x="14" y="46">andon: on</text>
+                <line class="ln" x1="66" y1="42" x2="92" y2="42"/>
+                <circle class="ring" cx="104" cy="42" r="9"/>
+                <path class="x" d="M100 38 l8 8 M108 38 l-8 8"/>
+              </svg>
+              <div>
+                <span class="n">T1</span>
+                <h3><code>andon_halts_any_merge</code></h3>
+                <p>If Andon is active, no merge is permitted for any PR at any depth.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <circle class="ring" cx="30" cy="40" r="11"/>
+                <text class="tb" x="30" y="44" text-anchor="middle">A</text>
+                <text class="tb" x="60" y="44" text-anchor="middle">=</text>
+                <circle class="ring" cx="90" cy="40" r="11"/>
+                <text class="tb" x="90" y="44" text-anchor="middle">A</text>
+                <text class="tb" x="60" y="76" text-anchor="middle">refused</text>
+              </svg>
+              <div>
+                <span class="n">T2</span>
+                <h3><code>no_author_self_merge</code></h3>
+                <p>If the author is also the verifier, the merge stays refused unconditionally.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="box" x="4" y="30" width="44" height="24" rx="4"/>
+                <text class="t" x="10" y="46">auto</text>
+                <line class="ln" x1="48" y1="42" x2="62" y2="42"/>
+                <path class="ln" d="M58 38 l5 4 l-5 4"/>
+                <rect class="box" x="64" y="30" width="52" height="24" rx="4"/>
+                <text class="t" x="68" y="46">supervised</text>
+                <text class="t" x="60" y="74" text-anchor="middle">prod + lock</text>
+              </svg>
+              <div>
+                <span class="n">T3</span>
+                <h3><code>prod_never_auto_merges</code></h3>
+                <p>With production policy lock enabled, auto-merge never fires on <code>prod</code> or protected branches regardless of stored trust mode.</p>
+              </div>
+            </div>
+
+            <div class="layer">
+              <svg class="g" viewBox="0 0 120 84" aria-hidden="true">
+                <rect class="fill" x="14" y="8" width="60" height="12" rx="2"/>
+                <rect class="fill" x="14" y="26" width="60" height="12" rx="2"/>
+                <rect class="box" x="14" y="44" width="60" height="12" rx="2"/>
+                <rect class="box" x="14" y="62" width="60" height="12" rx="2"/>
+                <path class="ln" d="M80 8 H84 V38 H80"/>
+                <text class="t" x="90" y="26">prefix</text>
+              </svg>
+              <div>
+                <span class="n">T4</span>
+                <h3><code>ceiling_prefix_all_verified</code></h3>
+                <p>Every PR selected by <code>ship</code> sits inside the contiguous verified prefix up to the ceiling.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="label gap">Why unbounded</p>
+          <svg class="lean" viewBox="0 0 640 170" role="img" aria-label="The BFS checker explores stacks up to a fixed bound. The Lean proof covers every stack size.">
+            <rect class="box" x="20" y="20" width="280" height="130" rx="8"/>
+            <text class="h" x="36" y="44">BFS checker</text>
+            <rect class="dash" x="40" y="56" width="240" height="84"/>
+            <circle class="fill" cx="70" cy="80" r="3"/>
+            <circle class="fill" cx="120" cy="80" r="3"/>
+            <circle class="fill" cx="170" cy="80" r="3"/>
+            <circle class="fill" cx="220" cy="80" r="3"/>
+            <circle class="fill" cx="70" cy="110" r="3"/>
+            <circle class="fill" cx="120" cy="110" r="3"/>
+            <circle class="fill" cx="170" cy="110" r="3"/>
+            <circle class="fill" cx="220" cy="110" r="3"/>
+            <text class="s" x="36" y="140">stacks up to a bound</text>
+
+            <rect class="box" x="340" y="20" width="280" height="130" rx="8"/>
+            <text class="h" x="356" y="44">Lean proof</text>
+            <path class="ln" d="M360 120 C420 120 460 72 520 72 S590 44 620 44"/>
+            <path class="ln" d="M612 40 L622 44 L612 48"/>
+            <text class="t" x="520" y="100" text-anchor="middle">N = any</text>
+            <text class="s" x="356" y="140">every stack size, proved once</text>
+          </svg>
+
+          <p class="label gap">Soundness audit</p>
+          <svg class="lean" viewBox="0 0 640 92" role="img" aria-label="The audit rejects sorry, admit, unapproved axioms, unsafe, and extern.">
+            <text class="s" x="10" y="18">the proof is rejected if it contains any of these</text>
+            <rect class="box" x="10" y="30" width="112" height="28" rx="4"/>
+            <text class="tb" x="66" y="48" text-anchor="middle">sorry</text>
+            <text class="t" x="66" y="78" text-anchor="middle">rejected</text>
+            <rect class="box" x="134" y="30" width="112" height="28" rx="4"/>
+            <text class="tb" x="190" y="48" text-anchor="middle">admit</text>
+            <text class="t" x="190" y="78" text-anchor="middle">rejected</text>
+            <rect class="box" x="258" y="30" width="112" height="28" rx="4"/>
+            <text class="tb" x="314" y="48" text-anchor="middle">axiom</text>
+            <text class="t" x="314" y="78" text-anchor="middle">unapproved</text>
+            <rect class="box" x="382" y="30" width="112" height="28" rx="4"/>
+            <text class="tb" x="438" y="48" text-anchor="middle">unsafe</text>
+            <text class="t" x="438" y="78" text-anchor="middle">rejected</text>
+            <rect class="box" x="506" y="30" width="122" height="28" rx="4"/>
+            <text class="tb" x="567" y="48" text-anchor="middle">extern</text>
+            <text class="t" x="567" y="78" text-anchor="middle">rejected</text>
+          </svg>
+
+          <p class="note">The proofs cover a formal Lean model of the gate, anchored by a sync SHA so model drift triggers an immediate warning.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- FORMAL REVIEW -->
+    <div id="panel-formal" class="tabpanel" role="tabpanel" aria-labelledby="tab-formal" hidden="until-found">
+      <div class="panel-inner">
+        <section id="formal-review">
+          <p class="label">Formal review &middot; text protocol built, Lean translation <span class="chip-planned">planned</span></p>
+          <h2>Plain-text formal review inside chat.</h2>
+          <p class="note">Drive formal function-level review through <code>relman_formal_run_start</code>, <code>relman_formal_status</code>, and <code>relman_formal_decide</code> directly in Claude Code or Antigravity. No separate workbench to learn.</p>
+
+          <svg class="lean" viewBox="0 0 640 220" role="img" aria-label="Formal review flow: the agent ranks and translates, the tools prove and replay, and a person makes every decision.">
+            <text class="s" x="0" y="16">&#9675; agent or tool   &#9679; you</text>
+            <path class="ln" d="M60 100 C110 100 110 170 160 170"/>
+            <path class="ln" d="M160 170 C210 170 210 100 260 100"/>
+            <path class="ln" d="M260 100 C310 100 310 170 360 170"/>
+            <path class="ln" d="M360 170 C410 170 410 100 460 100"/>
+            <path class="ln" d="M460 100 C510 100 510 170 560 170"/>
+            <circle class="stop" cx="60" cy="100" r="7"/>
+            <circle class="fill" cx="160" cy="170" r="7"/>
+            <circle class="stop" cx="260" cy="100" r="7"/>
+            <circle class="fill" cx="360" cy="170" r="7"/>
+            <circle class="stop" cx="460" cy="100" r="7"/>
+            <circle class="fill" cx="560" cy="170" r="7"/>
+            <text class="h" x="60" y="78" text-anchor="middle">rank</text>
+            <text class="h" x="160" y="200" text-anchor="middle">select</text>
+            <text class="h" x="260" y="78" text-anchor="middle">translate</text>
+            <text class="h" x="360" y="200" text-anchor="middle">approve model</text>
+            <text class="h" x="460" y="78" text-anchor="middle">prove + replay</text>
+            <text class="h" x="560" y="200" text-anchor="middle">sign verdict</text>
+            <text class="s" x="560" y="216" text-anchor="middle">declared name, separate from agent</text>
+          </svg>
+
+          <p class="note">The agent ranks risky functions, proposes formal properties, and translates models. It cannot approve a single step.</p>
+          <p class="note">Every step logs the human reviewer's declared name apart from the agent actor. A formal counterexample promotes to a blocking finding only after replaying cleanly on the real source code.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- WALKTHROUGH -->
+    <div id="panel-walkthrough" class="tabpanel" role="tabpanel" aria-labelledby="tab-walkthrough" hidden="until-found">
+      <div class="panel-inner">
+        <section id="walkthrough">
+          <p class="label">Walkthrough &middot; watching the ceiling move</p>
+          <h2>Step through a live three-PR stack.</h2>
+          <p class="muted">Watch how four tier-major blockers halt a stacked release cleanly from bottom to top, until <code>#101</code> clears its independent verdict while <code>#102</code> sets the ceiling.</p>
+          <div class="stepper" data-stepper>
+            <ol class="stack" aria-label="Stack, bottom to top">
+              <li data-pr="101"><span class="pr">#101</span><span class="name">Add audit log</span><span class="state"></span></li>
+              <li data-pr="102"><span class="pr">#102</span><span class="name">Export audit log</span><span class="state"></span></li>
+              <li data-pr="103"><span class="pr">#103</span><span class="name">CLI flag</span><span class="state"></span></li>
+            </ol>
+            <div class="scene" aria-live="polite">
+              <p class="exit-code" data-exit></p>
+              <h3 data-title></h3>
+              <p class="scene-note" data-detail></p>
+            </div>
+            <div class="controls">
+              <span class="count" data-count></span>
+              <button type="button" class="btn-ghost" data-prev>Back</button>
+              <button type="button" class="btn-ghost" data-next>Next</button>
+            </div>
+          </div>
+
+          <ol class="static-steps">
+            <li>Tier 1: conflict on #101. Exit 2.</li>
+            <li>Tier 2: open thread on #102. Exit 3.</li>
+            <li>Tier 3: no SAST result on #101. Exit 4.</li>
+            <li>Tier 4: #101 needs an approval. Exit 6.</li>
+            <li>Tier 4: no verdict on #101. Exit 6.</li>
+            <li>Ready: #101 ships. Exit 0.</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <footer><p class="label">relman v3.0 &middot; Governed Release Manager for Claude Code &amp; Antigravity</p></footer>
+
+</div>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  var tabs = [].slice.call(document.querySelectorAll('.tabbar [role="tab"]'));
+  var panels = [].slice.call(document.querySelectorAll('.tabpanel[role="tabpanel"]'));
+
+  function showTab(name, moveFocus) {
+    var activeTab = null;
+    for (var i = 0; i < tabs.length; i++) {
+      var isTarget = tabs[i].getAttribute('data-tab') === name;
+      tabs[i].setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      tabs[i].tabIndex = isTarget ? 0 : -1;
+      if (isTarget) {
+        tabs[i].setAttribute('focusgroupstart', '');
+        activeTab = tabs[i];
+      } else {
+        tabs[i].removeAttribute('focusgroupstart');
+      }
+    }
+    for (var j = 0; j < panels.length; j++) {
+      var match = panels[j].getAttribute('aria-labelledby') === ('tab-' + name);
+      if (match) {
+        panels[j].removeAttribute('hidden');
+      } else {
+        panels[j].setAttribute('hidden', 'until-found');
+      }
+    }
+    if (activeTab) {
+      activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) activeTab.focus();
+    }
+  }
+
+  function tabForTargetId(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return null;
+    var panel = el.classList && el.classList.contains('tabpanel') ? el : el.closest('.tabpanel');
+    if (!panel) return null;
+    var labelledBy = panel.getAttribute('aria-labelledby') || '';
+    return labelledBy.indexOf('tab-') === 0 ? labelledBy.slice(4) : null;
+  }
+
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () {
+      showTab(this.getAttribute('data-tab'), false);
+    });
+    tabs[i].addEventListener('keydown', function (e) {
+      var idx = tabs.indexOf(this);
+      var nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        showTab(tabs[nextIdx].getAttribute('data-tab'), true);
+      }
+    });
+  }
+
+  for (var p = 0; p < panels.length; p++) {
+    panels[p].addEventListener('beforematch', function () {
+      var labelledBy = this.getAttribute('aria-labelledby') || '';
+      if (labelledBy.indexOf('tab-') === 0) {
+        showTab(labelledBy.slice(4), false);
+      }
+    });
+  }
+
+  var links = document.querySelectorAll('a[href^="#"]');
+  for (var k = 0; k < links.length; k++) {
+    links[k].addEventListener('click', function (e) {
+      var id = this.getAttribute('href').slice(1);
+      var tab = tabForTargetId(id);
+      if (!tab) return;
+      e.preventDefault();
+      showTab(tab, false);
+      document.getElementById(id).scrollIntoView({ block: 'start' });
+    });
+  }
+
+  var initialTab = tabForTargetId(location.hash.slice(1));
+  showTab(initialTab || 'overview', false);
+
+  /* Accessible copy button with Invoker Commands + fallback */
+  var copyTimers = new WeakMap();
+  var lastMessage = '';
+
+  function legacyCopy(text) {
+    var previousFocus = document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.parentNode.removeChild(field);
+      if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button, ok) {
+    var tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    var message = ok ? 'Copied' : 'Copy failed';
+    if (message === lastMessage) message += '\u00A0';
+    lastMessage = message;
+    tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(function () { tip.textContent = message; });
+    copyTimers.set(button, setTimeout(function () {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      tip.textContent = '';
+    }, 2000));
+  }
+
+  async function runCopy(button, target) {
+    var text = target.innerText ? target.innerText.trim() : target.textContent.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch (_) {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener('command', function (e) {
+      if (e.command === '--copy' && e.source && e.target) runCopy(e.source, e.target);
+    }, true);
+  } else {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented) return;
+      var btn = e.target.closest('button[command="--copy"]');
+      if (!btn) return;
+      var target = document.getElementById(btn.getAttribute('commandfor'));
+      if (target) runCopy(btn, target);
+    });
+  }
+
+  /* Walkthrough stepper */
+  var root = document.querySelector('[data-stepper]');
+  if (!root) return;
+
+  var steps = [
+    { exit: 2, title: 'Tier 1: conflict on #101',
+      detail: 'Tier 1 checks run before anything else. No merge conflict can ride underneath a stack.',
+      pr: { 101: ['conflict', 'blocked'], 102: ['open thread', 'wait'], 103: ['not checked', 'wait'] } },
+    { exit: 3, title: 'Tier 2: open thread on #102',
+      detail: '#101 rebased cleanly; Tier 2 stops the stack because #102 still has unresolved review feedback.',
+      pr: { 101: ['rebased', 'ok'], 102: ['open thread', 'blocked'], 103: ['not checked', 'wait'] } },
+    { exit: 4, title: 'Tier 3: no SAST result on #101',
+      detail: 'CF_LEVEL pipeline checks (SAST, SCA, secrets) never soft-fail or time out into a silent pass.',
+      pr: { 101: ['no SAST result', 'blocked'], 102: ['thread resolved', 'ok'], 103: ['not checked', 'wait'] } },
+    { exit: 6, title: 'Tier 4: #101 needs an approval',
+      detail: 'Scans passed; Tier 4 enforces required forge review approval before any verdict counts.',
+      pr: { 101: ['needs approval', 'blocked'], 102: ['scans passed', 'ok'], 103: ['not checked', 'wait'] } },
+    { exit: 6, title: 'Tier 4: no verdict on #101',
+      detail: 'Segregation of Duties requires an independent non-author verdict bound to #101 HEAD / patch-id.',
+      pr: { 101: ['needs verdict', 'blocked'], 102: ['no verdict', 'wait'], 103: ['not checked', 'wait'] } },
+    { exit: 0, title: 'Ready: #101 ships. #102 is the ceiling.',
+      detail: 'Only the contiguous verified prefix (#101) lands bottom-up; #102 and #103 wait safely behind the ceiling.',
+      pr: { 101: ['verified', 'verified'], 102: ['ceiling', 'wait'], 103: ['waits above ceiling', 'wait'] } }
+  ];
+
+  var index = 0;
+  var rows = root.querySelectorAll('.stack li');
+  var title = root.querySelector('[data-title]');
+  var detail = root.querySelector('[data-detail]');
+  var exit = root.querySelector('[data-exit]');
+  var count = root.querySelector('[data-count]');
+  var prev = root.querySelector('[data-prev]');
+  var next = root.querySelector('[data-next]');
+
+  function renderStep() {
+    var s = steps[index];
+    title.textContent = s.title;
+    detail.textContent = s.detail;
+    exit.textContent = 'Exit ' + s.exit;
+    count.textContent = (index + 1) + ' / ' + steps.length;
+    prev.disabled = index === 0;
+    next.disabled = index === steps.length - 1;
+    for (var r = 0; r < rows.length; r++) {
+      var st = s.pr[rows[r].getAttribute('data-pr')];
+      rows[r].querySelector('.state').textContent = st[0];
+      rows[r].setAttribute('data-status', st[1]);
+    }
+  }
+
+  prev.addEventListener('click', function () { if (index > 0) { index--; renderStep(); } });
+  next.addEventListener('click', function () { if (index < steps.length - 1) { index++; renderStep(); } });
+  renderStep();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "bug-15-heldout-go-nolint-and-discarded-err",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "split": "held_out",
+  "language": "go",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "mustFlag": ["//nolint", "empty catch"],
+  "description": "Diff introducing //nolint:errcheck suppression and discarded _ = conn.Close() error must be caught by deslop and comment-sicko"
+}

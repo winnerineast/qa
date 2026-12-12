@@ -1,0 +1,12 @@
+{
+  "id": "bug-16-heldout-ts-real-settimeout-in-test",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "split": "held_out",
+  "language": "typescript",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "mustFlag": ["time-in-test", "setTimeout"],
+  "description": "TypeScript test using real setTimeout without fake timers must trigger Layer 5 time-in-test"
+}

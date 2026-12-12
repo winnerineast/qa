@@ -1,0 +1,111 @@
+"""Feedback channels exports."""
+
+from testagent.feedback.brief_patch import (
+    BriefGuardrailError,
+    BriefPatchResult,
+    generate_brief_patch,
+    next_brief_id,
+)
+from testagent.feedback.ci_templates import (
+    render_github_actions_workflow,
+    render_gitlab_ci_config,
+    write_ci_template,
+)
+from testagent.feedback.comprehension import (
+    ComprehensionBrief,
+    HumanDecisionItem,
+    build_comprehension_brief,
+    compute_regret_priority,
+    render_comprehension_brief_markdown,
+    write_comprehension_brief,
+)
+from testagent.feedback.fix_loop import (
+    FixAttemptResult,
+    annealed_patch_limits,
+    count_diff_surface,
+    run_fix_loop,
+)
+from testagent.feedback.html_report import render_html_report, write_html_report
+from testagent.feedback.mcp_server import McpServer, serve_stdio
+from testagent.feedback.process_advisor import (
+    ProcessAdvisorInput,
+    ProcessAdvisorReport,
+    ReplayRuleReport,
+    RuleCategory,
+    RuleScopePredicates,
+    StandingRuleStatus,
+    StandingVerificationRule,
+    analyze_process_history,
+    approve_standing_rule,
+    collect_process_aggregates,
+    get_standing_rules_path,
+    load_standing_rules,
+    propose_scope_narrowing,
+    record_standing_rule_run_outcomes,
+    replay_standing_rule,
+    replay_standing_rules_for_target,
+    retire_standing_rule,
+    rule_matches_finding_fields,
+    rule_matches_run_context,
+    save_standing_rules,
+)
+from testagent.feedback.proof_receipt import (
+    build_proof_receipt,
+    collect_store_telemetry,
+    compute_receipt_sha256,
+    write_proof_receipt,
+)
+from testagent.feedback.report import write_report
+from testagent.feedback.sarif_export import build_sarif_log, compute_ci_gate_exit_code, write_sarif_report
+
+__all__ = [
+    "BriefGuardrailError",
+    "BriefPatchResult",
+    "ComprehensionBrief",
+    "FixAttemptResult",
+    "HumanDecisionItem",
+    "McpServer",
+    "ProcessAdvisorInput",
+    "ProcessAdvisorReport",
+    "ReplayRuleReport",
+    "RuleCategory",
+    "RuleScopePredicates",
+    "StandingRuleStatus",
+    "StandingVerificationRule",
+    "analyze_process_history",
+    "annealed_patch_limits",
+    "approve_standing_rule",
+    "build_comprehension_brief",
+    "build_proof_receipt",
+    "build_sarif_log",
+    "collect_process_aggregates",
+    "collect_store_telemetry",
+    "compute_ci_gate_exit_code",
+    "compute_receipt_sha256",
+    "compute_regret_priority",
+    "count_diff_surface",
+    "generate_brief_patch",
+    "get_standing_rules_path",
+    "load_standing_rules",
+    "next_brief_id",
+    "propose_scope_narrowing",
+    "record_standing_rule_run_outcomes",
+    "render_comprehension_brief_markdown",
+    "render_github_actions_workflow",
+    "render_gitlab_ci_config",
+    "render_html_report",
+    "replay_standing_rule",
+    "replay_standing_rules_for_target",
+    "retire_standing_rule",
+    "rule_matches_finding_fields",
+    "rule_matches_run_context",
+    "run_fix_loop",
+    "save_standing_rules",
+    "serve_stdio",
+    "write_ci_template",
+    "write_comprehension_brief",
+    "write_html_report",
+    "write_proof_receipt",
+    "write_report",
+    "write_sarif_report",
+]

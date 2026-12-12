@@ -1,0 +1,12 @@
+{
+  "id": "bug-08-py-closing-docstring-followed-by-bug",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "expectedLayers": ["deslop"],
+  "mustFlag": ["empty catch"],
+  "mustNotFlag": ["deep nesting"],
+  "description": "Partial hunk closing a docstring with deep example lines must ignore docstring indent yet catch real except: pass afterward"
+}

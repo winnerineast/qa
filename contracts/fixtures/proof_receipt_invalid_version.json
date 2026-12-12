@@ -1,0 +1,27 @@
+{
+  "schema_version": "proof-receipt.v99",
+  "receipt_id": "rcpt-invalid-version-0001",
+  "producer": {
+    "name": "testagent",
+    "version": "1.4.0",
+    "mode": "standard"
+  },
+  "target": {
+    "name": "sample-rag-app",
+    "repo_fingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "head_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "patch_id": "9f8e7d6c5b4a32109876543210fedcba01234567"
+  },
+  "triage": {
+    "rigor": "production",
+    "traits": ["+code"]
+  },
+  "overall_level": "unit-test-verified",
+  "overall_verdict": "PASS",
+  "summary": "Unknown major schema version fixture that consumers must reject fail-closed.",
+  "checks": {},
+  "evidence_paths": [],
+  "artifact_hashes": {},
+  "generated_at": "2026-12-06T10:30:00Z",
+  "receipt_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fp-02-py-partial-docstring-hunk",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting", "5-item keep list"],
+  "description": "Partial diff hunk entirely inside a long Python docstring with repo hydration must yield 0 findings"
+}

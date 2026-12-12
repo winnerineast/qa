@@ -1,0 +1,12 @@
+{
+  "id": "fp-08-py-floor-div-and-shebang",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "python",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["5-item keep list", "comment"],
+  "description": "Python shebang and // floor division operator must never be flagged as comments"
+}

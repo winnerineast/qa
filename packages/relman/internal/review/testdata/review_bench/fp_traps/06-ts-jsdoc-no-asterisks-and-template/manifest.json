@@ -1,0 +1,12 @@
+{
+  "id": "fp-06-ts-jsdoc-no-asterisks-and-template",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "typescript",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["deslop", "comment-sicko"],
+  "expectedMax": 0,
+  "mustNotFlag": ["deep nesting", "5-item keep list"],
+  "description": "TypeScript JSDoc without leading asterisks and multiline template literals"
+}

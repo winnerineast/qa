@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa.local/contracts/proof-receipt.v1.schema.json",
+  "title": "QA Proof Receipt v1",
+  "description": "Zero-content verification receipt emitted by TestAgent (Lab) and consumed by ReleaseManager (Control Plane).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "producer",
+    "target",
+    "triage",
+    "overall_level",
+    "overall_verdict",
+    "summary",
+    "checks",
+    "evidence_paths",
+    "artifact_hashes",
+    "generated_at",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "proof-receipt.v1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "mode"],
+      "properties": {
+        "name": {
+          "const": "testagent"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "repo_fingerprint", "head_sha", "patch_id"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo_fingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{7,64}$"
+        },
+        "patch_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rigor", "traits"],
+      "properties": {
+        "rigor": {
+          "type": "string",
+          "enum": ["prototype", "production", "high_risk"]
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "overall_level": {
+      "type": "string",
+      "enum": [
+        "live-ui-verified",
+        "unit-test-verified",
+        "benchmark-vetted",
+        "oobee-verified",
+        "formal-checked",
+        "type-check-only",
+        "verifier-blocked",
+        "verifier-failed"
+      ]
+    },
+    "overall_verdict": {
+      "type": "string",
+      "enum": ["PASS", "PASS+NOTES", "FAIL", "SKIPPED"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verdict", "passed", "failed"],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": ["PASS", "PASS+NOTES", "FAIL", "SKIPPED"]
+            },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "skipped": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "ui": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verdict", "routes_covered", "visual_diff_pixels"],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": ["PASS", "PASS+NOTES", "FAIL", "SKIPPED"]
+            },
+            "routes_covered": { "type": "integer", "minimum": 0 },
+            "visual_diff_pixels": { "type": "integer", "minimum": 0 },
+            "rbac_enforced": { "type": "boolean" }
+          }
+        },
+        "arch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verdict", "cycles", "fr_ok", "entropy_delta"],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": ["PASS", "PASS+NOTES", "FAIL", "SKIPPED"]
+            },
+            "cycles": { "type": "integer", "minimum": 0 },
+            "fr_ok": { "type": "boolean" },
+            "entropy_delta": { "type": "number" }
+          }
+        },
+        "bench": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verdict", "gate_mode", "overall_gate", "hurt_rate", "net_delta"],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": ["PASS", "PASS+NOTES", "FAIL", "SKIPPED"]
+            },
+            "gate_mode": {
+              "type": "string",
+              "enum": ["none", "soft_hurt", "strict_non_regression"]
+            },
+            "overall_gate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hurt_rate": { "type": "number", "minimum": 0 },
+            "net_delta": { "type": "number" }
+          }
+        }
+      }
+    },
+    "evidence_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "artifact_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{64}$"
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dead_end_count": { "type": "integer", "minimum": 0 },
+        "broken_invariants": { "type": "integer", "minimum": 0 },
+        "cross_model_drift_count": { "type": "integer", "minimum": 0 },
+        "standing_rules_active": { "type": "integer", "minimum": 0 },
+        "top_failure_taxonomy": { "type": "string" }
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    }
+  }
+}

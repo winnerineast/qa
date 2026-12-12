@@ -1,0 +1,12 @@
+{
+  "id": "bug-07-go-breaking-signature-blast-radius",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "repoSubdir": "repo",
+  "expectedLayers": ["blast-radius"],
+  "mustFlag": ["Charge"],
+  "description": "Breaking Go signature mutation with stale repository caller must trigger Layer 4 blast-radius finding"
+}

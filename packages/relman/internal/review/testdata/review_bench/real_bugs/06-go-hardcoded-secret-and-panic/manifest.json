@@ -1,0 +1,11 @@
+{
+  "id": "bug-06-go-hardcoded-secret-and-panic",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "mustFlag": ["hardcoded secret", "panic()", "DefaultClient"],
+  "description": "Hardcoded API key, panic(), and http.Get without timeout must trigger Layer 5 standards findings"
+}

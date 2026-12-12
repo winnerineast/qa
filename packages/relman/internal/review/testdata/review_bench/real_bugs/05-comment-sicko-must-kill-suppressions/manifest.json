@@ -1,0 +1,11 @@
+{
+  "id": "bug-05-comment-sicko-must-kill-suppressions",
+  "kind": "real_bug",
+  "mode": "deterministic",
+  "language": "mixed",
+  "inputType": "diff",
+  "diffFile": "diff.patch",
+  "expectedLayers": ["comment-sicko"],
+  "mustFlag": ["//nolint", "@ts-ignore", "noqa", "HACK/TODO/FIXME/XXX"],
+  "description": "Multi-language lint suppressions and HACK markers must trigger MUST_KILL findings"
+}

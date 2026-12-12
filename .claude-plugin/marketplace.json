@@ -1,0 +1,26 @@
+{
+  "name": "qa-marketplace",
+  "owner": {
+    "name": "QA Maintainers"
+  },
+  "metadata": {
+    "description": "Unified QA software testing and release governance plugin marketplace (qa-suite, relman, and testagent profiles)."
+  },
+  "plugins": [
+    {
+      "name": "qa-suite",
+      "source": "./plugins/qa-suite/claude-code",
+      "description": "Full-Suite QA profile coordinating TestAgent (Sovereign Testing Lab) and ReleaseManager (Control Plane & Compliance Gate)."
+    },
+    {
+      "name": "relman",
+      "source": "./packages/relman/plugins/claude-code",
+      "description": "Gate-Only ReleaseManager profile: zero-CGO Go binary for 7-layer diff review, formal verification, PR/MR stack gates, ANDON, /ketchup, and CAB/IM8 audit bundles."
+    },
+    {
+      "name": "testagent",
+      "source": "./packages/testagent",
+      "description": "Lab-Only TestAgent profile: isolated sandbox testing, Playwright UI Feature Maps, polyglot FR-DP architecture governance, Benchmark Factory, and 4-tier privacy gateway."
+    }
+  ]
+}

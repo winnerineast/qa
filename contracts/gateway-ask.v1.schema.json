@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa.local/contracts/gateway-ask.v1.schema.json",
+  "title": "QA Gateway Ask v1",
+  "description": "Delegated privacy-sovereign LLM request/response envelope between ReleaseManager and TestAgent Gateway.",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" }
+  ],
+  "$defs": {
+    "tier": {
+      "type": "string",
+      "enum": ["T0_LOCAL", "T1_TRUSTED_HOST", "T2_ENTERPRISE", "T3_PUBLIC"]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "role",
+        "min_tier",
+        "max_tier",
+        "task_kind",
+        "context_files",
+        "prompt_template_id",
+        "budget"
+      ],
+      "properties": {
+        "schema_version": { "const": "gateway-ask.v1" },
+        "request_id": { "type": "string", "minLength": 1 },
+        "role": {
+          "type": "string",
+          "enum": ["triage", "review", "judge", "author", "explore", "coder"]
+        },
+        "min_tier": { "$ref": "#/$defs/tier" },
+        "max_tier": { "$ref": "#/$defs/tier" },
+        "task_kind": { "type": "string", "minLength": 1 },
+        "context_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "snippet": { "type": "string" }
+            }
+          }
+        },
+        "prompt_template_id": { "type": "string", "minLength": 1 },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_tokens", "timeout_sec"],
+          "properties": {
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "timeout_sec": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "status",
+        "served_tier",
+        "served_model",
+        "egress_audit",
+        "latency_ms",
+        "tokens_in",
+        "tokens_out"
+      ],
+      "properties": {
+        "schema_version": { "const": "gateway-ask.v1" },
+        "request_id": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "denied_by_sovereignty_tier",
+            "denied_no_filter",
+            "tool_unavailable",
+            "budget_exhausted",
+            "error"
+          ]
+        },
+        "served_tier": { "$ref": "#/$defs/tier" },
+        "served_model": { "type": "string", "minLength": 1 },
+        "egress_audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["files_sent", "files_denied", "redacted_counts", "audit_result"],
+          "properties": {
+            "files_sent": { "type": "integer", "minimum": 0 },
+            "files_denied": { "type": "integer", "minimum": 0 },
+            "redacted_counts": {
+              "type": "object",
+              "additionalProperties": { "type": "integer", "minimum": 0 }
+            },
+            "audit_result": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rehydrated_output": { "type": "string" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

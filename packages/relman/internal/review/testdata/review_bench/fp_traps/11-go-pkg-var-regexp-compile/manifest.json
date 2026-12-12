@@ -1,0 +1,12 @@
+{
+  "id": "fp-11-go-pkg-var-regexp-compile",
+  "kind": "fp_trap",
+  "mode": "deterministic",
+  "language": "go",
+  "inputType": "repo",
+  "repoSubdir": "repo",
+  "expectedLayers": ["structured-review"],
+  "expectedMax": 0,
+  "mustNotFlag": ["regular expression"],
+  "description": "Package-level var blocks compiling regexp.MustCompile before and after functions must not trigger inline-regexp-compile"
+}
